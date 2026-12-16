@@ -1,11 +1,11 @@
-[gd_scene load_steps=5 format=3 uid="uid://dflte2g5hr8oy"]
+[gd_scene format=3 uid="uid://dflte2g5hr8oy"]
 
 [ext_resource type="Script" uid="uid://dlul66ks10fpo" path="res://scenes/piano_setup/setup_menu.gd" id="1_h8t14"]
 [ext_resource type="Texture2D" uid="uid://dxngy6k2ptp5f" path="res://assets/Brown.png" id="1_q4vcb"]
 [ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="4_hxfcy"]
 [ext_resource type="PackedScene" uid="uid://ca5qdb0pgigvq" path="res://scenes/confirm_dialog.tscn" id="4_migc0"]
 
-[node name="SetupMenu" type="Control"]
+[node name="SetupMenu" type="Control" unique_id=1742286733]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,7 +14,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_h8t14")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1469089352]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,7 +24,7 @@ grow_vertical = 2
 texture = ExtResource("1_q4vcb")
 stretch_mode = 1
 
-[node name="Back" parent="." instance=ExtResource("4_hxfcy")]
+[node name="Back" parent="." unique_id=93974732 instance=ExtResource("4_hxfcy")]
 layout_mode = 1
 offset_left = 25.0
 offset_top = 25.0
@@ -33,7 +33,7 @@ offset_bottom = 59.0
 text = "Back"
 label = "Back"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=957382051]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -48,32 +48,32 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 20
 
-[node name="ResultContainer" type="VBoxContainer" parent="VBoxContainer"]
+[node name="ResultContainer" type="VBoxContainer" parent="VBoxContainer" unique_id=259780192]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="DeviceList" type="VBoxContainer" parent="VBoxContainer/ResultContainer"]
+[node name="DeviceList" type="VBoxContainer" parent="VBoxContainer/ResultContainer" unique_id=1650633995]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Cancel" parent="VBoxContainer/ResultContainer" instance=ExtResource("4_hxfcy")]
+[node name="Cancel" parent="VBoxContainer/ResultContainer" unique_id=1674051037 instance=ExtResource("4_hxfcy")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Stop scan"
 label = "Stop scan"
 
-[node name="ScanDevices" parent="VBoxContainer" instance=ExtResource("4_hxfcy")]
+[node name="ScanDevices" parent="VBoxContainer" unique_id=1852411776 instance=ExtResource("4_hxfcy")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Scan for devices"
 label = "Scan for devices"
 
-[node name="ErrorLabel" type="Label" parent="VBoxContainer"]
+[node name="ErrorLabel" type="Label" parent="VBoxContainer" unique_id=2038765023]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.174173, 0.127216, 1)
 
-[node name="ConfirmDialog" parent="." instance=ExtResource("4_migc0")]
+[node name="ConfirmDialog" parent="." unique_id=1597127797 instance=ExtResource("4_migc0")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

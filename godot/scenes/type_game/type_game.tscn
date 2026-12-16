@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://bw2domouw7xbr"]
+[gd_scene format=3 uid="uid://bw2domouw7xbr"]
 
 [ext_resource type="Texture2D" uid="uid://dxngy6k2ptp5f" path="res://assets/Brown.png" id="1_cl2th"]
 [ext_resource type="Script" uid="uid://b3m7ht8rg2q4v" path="res://scenes/type_game/type_game.gd" id="1_djsc0"]
@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://2il72r76xvch" path="res://assets/originals/violin-key.png" id="4_tiefp"]
 [ext_resource type="Texture2D" uid="uid://b5we7kxt2kujl" path="res://assets/originals/bass-key.png" id="4_yoc40"]
 
-[node name="TypeGame" type="Control"]
+[node name="TypeGame" type="Control" unique_id=1518068139]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +15,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_djsc0")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=2145423367]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,7 +25,7 @@ grow_vertical = 2
 texture = ExtResource("1_cl2th")
 stretch_mode = 1
 
-[node name="NoteName" type="Label" parent="."]
+[node name="NoteName" type="Label" parent="." unique_id=1287022562]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 7
@@ -42,7 +42,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 40
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=170851489]
 layout_mode = 1
 anchors_preset = 14
 anchor_top = 0.5
@@ -54,12 +54,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 80
 
-[node name="ViolinLine" type="Control" parent="VBoxContainer"]
+[node name="ViolinLine" type="Control" parent="VBoxContainer" unique_id=2006687141]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 
-[node name="NoteLines" type="TextureRect" parent="VBoxContainer/ViolinLine"]
+[node name="NoteLines" type="TextureRect" parent="VBoxContainer/ViolinLine" unique_id=1385944706]
 layout_mode = 1
 anchors_preset = 14
 anchor_top = 0.5
@@ -72,7 +72,7 @@ grow_vertical = 2
 texture = ExtResource("3_tiefp")
 stretch_mode = 1
 
-[node name="ViolinNoteSpawn" type="Control" parent="VBoxContainer/ViolinLine"]
+[node name="ViolinNoteSpawn" type="Control" parent="VBoxContainer/ViolinLine" unique_id=1720314348]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 6
@@ -83,16 +83,16 @@ anchor_bottom = 0.5
 grow_horizontal = 0
 grow_vertical = 2
 
-[node name="ViolinKey" type="Sprite2D" parent="VBoxContainer/ViolinLine"]
+[node name="ViolinKey" type="Sprite2D" parent="VBoxContainer/ViolinLine" unique_id=413369374]
 position = Vector2(28, 48)
 texture = ExtResource("4_tiefp")
 
-[node name="BassLine" type="Control" parent="VBoxContainer"]
+[node name="BassLine" type="Control" parent="VBoxContainer" unique_id=1598878449]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 
-[node name="NoteLines" type="TextureRect" parent="VBoxContainer/BassLine"]
+[node name="NoteLines" type="TextureRect" parent="VBoxContainer/BassLine" unique_id=74726097]
 layout_mode = 1
 anchors_preset = 14
 anchor_top = 0.5
@@ -105,7 +105,7 @@ grow_vertical = 2
 texture = ExtResource("3_tiefp")
 stretch_mode = 1
 
-[node name="BassNoteSpawn" type="Control" parent="VBoxContainer/BassLine"]
+[node name="BassNoteSpawn" type="Control" parent="VBoxContainer/BassLine" unique_id=669944852]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 6
@@ -116,6 +116,6 @@ anchor_bottom = 0.5
 grow_horizontal = 0
 grow_vertical = 2
 
-[node name="BassKey" type="Sprite2D" parent="VBoxContainer/BassLine"]
+[node name="BassKey" type="Sprite2D" parent="VBoxContainer/BassLine" unique_id=1002627360]
 position = Vector2(31, 38)
 texture = ExtResource("4_yoc40")

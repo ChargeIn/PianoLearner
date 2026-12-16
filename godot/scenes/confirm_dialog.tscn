@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://ca5qdb0pgigvq"]
+[gd_scene format=3 uid="uid://ca5qdb0pgigvq"]
 
 [ext_resource type="Script" uid="uid://ca1qo5qreocrf" path="res://scripts/confirm_dialog.gd" id="1_sjrqf"]
 [ext_resource type="Theme" uid="uid://jtqqgwbwjkiv" path="res://theme/theme.tres" id="3_1iand"]
@@ -16,7 +16,7 @@ corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 shadow_size = 4
 
-[node name="ConfirmDialog" type="Control"]
+[node name="ConfirmDialog" type="Control" unique_id=337814679]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,7 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_sjrqf")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1230363079]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,7 +36,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.14509805, 0.14509805, 0.14509805, 0.88235295)
 
-[node name="Modal" type="PanelContainer" parent="."]
+[node name="Modal" type="PanelContainer" parent="." unique_id=841156001]
 custom_minimum_size = Vector2(128, 64)
 layout_mode = 1
 anchors_preset = 8
@@ -53,42 +53,42 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_8vfe7")
 metadata/_edit_group_ = true
 
-[node name="MarginContainer" type="MarginContainer" parent="Modal"]
+[node name="MarginContainer" type="MarginContainer" parent="Modal" unique_id=2108355050]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Modal/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Modal/MarginContainer" unique_id=1105147752]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="HeaderLabel" type="Label" parent="Modal/MarginContainer/VBoxContainer"]
+[node name="HeaderLabel" type="Label" parent="Modal/MarginContainer/VBoxContainer" unique_id=124640650]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Are you sure?"
 
-[node name="MessageLabel" type="Label" parent="Modal/MarginContainer/VBoxContainer"]
+[node name="MessageLabel" type="Label" parent="Modal/MarginContainer/VBoxContainer" unique_id=969210997]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
 text = "<Your text here>"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Modal/MarginContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Modal/MarginContainer/VBoxContainer" unique_id=672077306]
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_constants/separation = 32
 alignment = 1
 
-[node name="CancelButton" type="Button" parent="Modal/MarginContainer/VBoxContainer/HBoxContainer"]
+[node name="CancelButton" type="Button" parent="Modal/MarginContainer/VBoxContainer/HBoxContainer" unique_id=668197794]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 theme = ExtResource("3_1iand")
 text = "Cancel"
 
-[node name="ConfirmButton" type="Button" parent="Modal/MarginContainer/VBoxContainer/HBoxContainer"]
+[node name="ConfirmButton" type="Button" parent="Modal/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1851045483]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://2jnfyss17x3h"]
+[gd_scene format=3 uid="uid://2jnfyss17x3h"]
 
 [ext_resource type="Texture2D" uid="uid://drktjj1di0k8g" path="res://assets/originals/helper_line.png" id="1_2fd7b"]
 
-[node name="HelperLine" type="Sprite2D"]
+[node name="HelperLine" type="Sprite2D" unique_id=170099499]
 texture = ExtResource("1_2fd7b")

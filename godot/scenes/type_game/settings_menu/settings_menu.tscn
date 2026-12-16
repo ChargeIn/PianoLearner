@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bmuiaovqmj42"]
 
-[node name="SettingsMenu" type="Control"]
+[node name="SettingsMenu" type="Control" unique_id=1462425881]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -8,39 +8,39 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1931744110]
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 theme_override_constants/separation = 19
 
-[node name="RangeContainer" type="HBoxContainer" parent="VBoxContainer"]
+[node name="RangeContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=818035204]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="RangeLabel" type="Label" parent="VBoxContainer/RangeContainer"]
+[node name="RangeLabel" type="Label" parent="VBoxContainer/RangeContainer" unique_id=1282855715]
 layout_mode = 2
 text = "Note range"
 
-[node name="RangeValueLabel" type="Label" parent="VBoxContainer/RangeContainer"]
+[node name="RangeValueLabel" type="Label" parent="VBoxContainer/RangeContainer" unique_id=2121076596]
 layout_mode = 2
 text = "12"
 
-[node name="NoteRange" type="HSlider" parent="VBoxContainer/RangeContainer"]
+[node name="NoteRange" type="HSlider" parent="VBoxContainer/RangeContainer" unique_id=907707967]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 24.0
 
-[node name="NoteLineTypeContainer" type="HBoxContainer" parent="VBoxContainer"]
+[node name="NoteLineTypeContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1146615535]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="NoteLineTypeLabel" type="Label" parent="VBoxContainer/NoteLineTypeContainer"]
+[node name="NoteLineTypeLabel" type="Label" parent="VBoxContainer/NoteLineTypeContainer" unique_id=1371072635]
 layout_mode = 2
 text = "Game mode"
 
-[node name="NoteLineTypeSelector" type="OptionButton" parent="VBoxContainer/NoteLineTypeContainer"]
+[node name="NoteLineTypeSelector" type="OptionButton" parent="VBoxContainer/NoteLineTypeContainer" unique_id=687620918]
 layout_mode = 2
 item_count = 3
 popup/item_0/text = "Violine & bass notes"
@@ -50,13 +50,13 @@ popup/item_1/id = 1
 popup/item_2/text = "Bass notes"
 popup/item_2/id = 2
 
-[node name="NoteTypesContainer" type="HBoxContainer" parent="VBoxContainer"]
+[node name="NoteTypesContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1916875611]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="WNOLabel" type="Label" parent="VBoxContainer/NoteTypesContainer"]
+[node name="WNOLabel" type="Label" parent="VBoxContainer/NoteTypesContainer" unique_id=1137991105]
 layout_mode = 2
 text = "White notes only"
 
-[node name="WhiteNotesOnly" type="CheckButton" parent="VBoxContainer/NoteTypesContainer"]
+[node name="WhiteNotesOnly" type="CheckButton" parent="VBoxContainer/NoteTypesContainer" unique_id=1277435080]
 layout_mode = 2
