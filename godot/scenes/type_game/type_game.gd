@@ -16,6 +16,7 @@ var spawned_notes = []
 
 func _ready() -> void:
 	PianoManager.note_pressed.connect(_note_pressed)
+	note_name_label.visible = PianoManager.show_note_name
 	_spawn_note()
 
 func _spawn_note() -> void:
