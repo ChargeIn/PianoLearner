@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://2il72r76xvch" path="res://assets/originals/violin-key.png" id="4_tiefp"]
 [ext_resource type="Texture2D" uid="uid://b5we7kxt2kujl" path="res://assets/originals/bass-key.png" id="4_yoc40"]
 [ext_resource type="Material" path="res://theme/moving_background.tres" id="bg_material"]
+[ext_resource type="Theme" uid="uid://jtqqgwbwjkiv" path="res://theme/theme.tres" id="ui_theme"]
+[ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="ui_button"]
 
 [node name="TypeGame" type="Control" unique_id=1518068139]
 layout_mode = 3
@@ -37,9 +39,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -20.0
-offset_top = -91.0
+offset_top = -70.0
 offset_right = 20.0
-offset_bottom = -36.0
+offset_bottom = -15.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -51,11 +53,11 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -106.0
-offset_bottom = 106.0
+offset_top = -81.0
+offset_bottom = 111.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 80
+theme_override_constants/separation = 60
 
 [node name="ViolinLine" type="Control" parent="VBoxContainer" unique_id=2006687141]
 unique_name_in_owner = true
@@ -122,3 +124,92 @@ grow_vertical = 2
 [node name="BassKey" type="Sprite2D" parent="VBoxContainer/BassLine" unique_id=1002627360]
 position = Vector2(31, 38)
 texture = ExtResource("4_yoc40")
+
+[node name="Hud" type="Control" parent="." unique_id=1720583311]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("ui_theme")
+
+[node name="TimerPanel" type="PanelContainer" parent="Hud" unique_id=1293348120]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 12.0
+offset_right = -8.0
+offset_bottom = 70.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Hud/TimerPanel" unique_id=806212457]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="Caption" type="Label" parent="Hud/TimerPanel/VBoxContainer" unique_id=1640981773]
+layout_mode = 2
+theme_type_variation = &"HudCaption"
+text = "TIME"
+horizontal_alignment = 1
+
+[node name="TimerLabel" type="Label" parent="Hud/TimerPanel/VBoxContainer" unique_id=450217783]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudValue"
+text = "3:00"
+horizontal_alignment = 1
+
+[node name="ScorePanel" type="PanelContainer" parent="Hud" unique_id=2041793366]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 8.0
+offset_top = 12.0
+offset_right = 160.0
+offset_bottom = 70.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Hud/ScorePanel" unique_id=1189066205]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="Caption" type="Label" parent="Hud/ScorePanel/VBoxContainer" unique_id=357704112]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudCaption"
+text = "SCORE"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="Hud/ScorePanel/VBoxContainer" unique_id=1867452039]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudValue"
+text = "0"
+horizontal_alignment = 1
+
+[node name="BackButton" parent="Hud" unique_id=1102654497 instance=ExtResource("ui_button")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 0
+offset_right = 180.0
+offset_bottom = 48.0
+text = "Back"
+label = "Back"
+
+[connection signal="pressed" from="Hud/BackButton" to="." method="_on_back_pressed"]

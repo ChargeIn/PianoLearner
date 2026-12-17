@@ -2380,6 +2380,26 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 corner_detail = 20
 
+[sub_resource type="StyleBoxFlat" id="ui_hud"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.11, 0.145, 0.255, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.227, 0.314, 0.42, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 20
+shadow_color = Color(0.043, 0.075, 0.169, 0.3)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
 [sub_resource type="StyleBoxEmpty" id="ui_empty"]
 
 [resource]
@@ -2475,3 +2495,16 @@ TitleLabel/font_sizes/font_size = 30
 MutedLabel/base_type = &"Label"
 MutedLabel/colors/font_color = Color(0.957, 0.839, 0.69, 0.8)
 MutedLabel/font_sizes/font_size = 16
+HudPanel/base_type = &"PanelContainer"
+HudPanel/styles/panel = SubResource("ui_hud")
+HudCaption/base_type = &"Label"
+HudCaption/colors/font_color = Color(0.957, 0.839, 0.69, 0.8)
+HudCaption/font_sizes/font_size = 13
+HudValue/base_type = &"Label"
+HudValue/colors/font_color = Color(1, 1, 1, 1)
+HudValue/font_sizes/font_size = 28
+ScorePopup/base_type = &"Label"
+ScorePopup/colors/font_color = Color(0.357, 0.753, 0.871, 1)
+ScorePopup/colors/font_outline_color = Color(0.043, 0.075, 0.169, 1)
+ScorePopup/constants/outline_size = 6
+ScorePopup/font_sizes/font_size = 30

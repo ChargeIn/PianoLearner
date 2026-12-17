@@ -6,6 +6,14 @@ extends Control
 @onready var violin_line: Control = %ViolinLine
 @onready var bass_line: Control = %BassLine
 @onready var note_name_label: Label = %NoteName
+@onready var hud: Control = $Hud
+@onready var timer_label: Label = %TimerLabel
+@onready var score_label: Label = %ScoreLabel
+@onready var score_panel: Control = %ScorePanel
+@onready var score_caption: Label = %Caption
+@onready var timer_panel: Control = %TimerPanel
+@onready var back_button: Button = %BackButton
+@onready var staff: Control = $VBoxContainer
 
 const LOWEST_VIOLIN_NOTE = 57
 const LOWEST_BASS_NOTE = 36;
@@ -16,8 +24,34 @@ var spawned_notes = []
 # true while a correctly played note is vanishing; key presses are ignored meanwhile
 var is_vanishing = false
 
+# --- timer & score ---
+# full points when a note is hit within this time, then fewer and fewer ...
+const FULL_POINTS_SECONDS = 1.0
+# ... down to MIN_POINTS from this time on
+const MIN_POINTS_SECONDS = 4.0
+const MAX_POINTS = 100
+const MIN_POINTS = 5
+
+# when the current note appeared (its points depend on how fast it is hit)
+var note_shown_at_msec = 0
+# the game counts down from PianoManager.game_minutes
+var game_started_at_msec = 0
+var game_duration_msec = 0
+var is_game_over = false
+# "+points" popups that haven't merged into the score yet
+var popups_in_flight = 0
+# score including every merged "+points" popup; shown_score counts up towards it
+var score = 0
+var shown_score = 0.0
+var score_count_tween: Tween
+var score_shake_tween: Tween
+var score_panel_rest_position = Vector2.ZERO
+
 func _ready() -> void:
 	PianoManager.note_pressed.connect(_note_pressed)
+	game_duration_msec = PianoManager.game_minutes * 60 * 1000
+	game_started_at_msec = Time.get_ticks_msec()
+	timer_label.text = _format_countdown(game_duration_msec)
 	note_name_label.visible = PianoManager.show_note_name
 	_spawn_note()
 
@@ -50,16 +84,157 @@ func _spawn_note() -> void:
 	
 	spawned_notes.push_back(new_note)
 	note_name_label.text = get_note_name(generated.note, generated.accidental)
+	note_shown_at_msec = Time.get_ticks_msec()
 
 func _note_pressed(note: int) -> void:
-	if is_vanishing:
+	if is_vanishing or is_game_over:
 		return
 	if spawned_notes.size() == 1 && spawned_notes.get(0).noteType == note:
 		is_vanishing = true
+		var points = points_for_time((Time.get_ticks_msec() - note_shown_at_msec) / 1000.0)
+		_show_score_popup(points)
 		var played_note = spawned_notes.pop_back()
 		await played_note.vanish()
 		is_vanishing = false
-		_spawn_note()
+		if not is_game_over:
+			_spawn_note()
+
+func _process(_delta: float) -> void:
+	if is_game_over:
+		return
+	var remaining = max(0, game_duration_msec - (Time.get_ticks_msec() - game_started_at_msec))
+	timer_label.text = _format_countdown(remaining)
+	if remaining == 0:
+		_end_game()
+
+# m:ss, rounded up so it reads 3:00 at the start and 0:00 only when the time is up
+func _format_countdown(msec: int) -> String:
+	var seconds = int(ceil(msec / 1000.0))
+	return "%d:%02d" % [seconds / 60, seconds % 60]
+
+# time is up: hide the notes, move the score to the middle and show a back button
+func _end_game() -> void:
+	is_game_over = true
+	timer_label.text = _format_countdown(0)
+
+	# let points that are still flying land first
+	while popups_in_flight > 0:
+		await get_tree().process_frame
+	if score_shake_tween and score_shake_tween.is_running():
+		score_shake_tween.kill()
+		score_panel.position = score_panel_rest_position
+	score_panel.scale = Vector2.ONE
+	score_label.modulate = Color.WHITE
+
+	var final_scale = 1.6
+	var score_center = hud.size / 2 + Vector2(0, -40)
+	score_panel.pivot_offset = score_panel.size / 2
+
+	var tween = create_tween()
+	tween.set_parallel(true)
+	for faded in [staff, note_name_label, timer_panel]:
+		tween.tween_property(faded, "modulate:a", 0.0, 0.4)
+	tween.tween_property(score_panel, "position", score_center - score_panel.size / 2, 0.6) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(score_panel, "scale", Vector2(final_scale, final_scale), 0.6) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.set_parallel(false)
+	tween.tween_callback(func():
+		staff.hide()
+		note_name_label.hide()
+		timer_panel.hide()
+		score_caption.text = "FINAL SCORE")
+
+	# back button fades in below the score
+	var button_top = score_center.y + score_panel.size.y * final_scale / 2 + 28
+	back_button.position = Vector2(score_center.x - back_button.size.x / 2, button_top + 16)
+	back_button.modulate.a = 0.0
+	back_button.show()
+	tween.tween_property(back_button, "modulate:a", 1.0, 0.3)
+	tween.parallel().tween_property(back_button, "position:y", button_top, 0.3) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+func _on_back_pressed() -> void:
+	PianoManager.to_main_menu()
+
+# 100 points within the first second, then linearly fewer (in steps of 5) down to 5 points at 4 seconds
+static func points_for_time(seconds: float) -> int:
+	if seconds <= FULL_POINTS_SECONDS:
+		return MAX_POINTS
+	if seconds >= MIN_POINTS_SECONDS:
+		return MIN_POINTS
+	var t = (seconds - FULL_POINTS_SECONDS) / (MIN_POINTS_SECONDS - FULL_POINTS_SECONDS)
+	var points = lerpf(MAX_POINTS, MIN_POINTS, t)
+	return int(round(points / 5.0) * 5)
+
+# "+points" pops up below the score, flies up into it and merges
+func _show_score_popup(points: int) -> void:
+	popups_in_flight += 1
+	var popup = Label.new()
+	popup.theme_type_variation = &"ScorePopup"
+	popup.text = "+%d" % points
+	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(popup)
+	popup.size = popup.get_combined_minimum_size()
+	popup.pivot_offset = popup.size / 2
+
+	var panel_rect = Rect2(_score_panel_resting_position(), score_panel.size)
+	var x = panel_rect.get_center().x - popup.size.x / 2
+	var below_score = Vector2(x, panel_rect.end.y + 4)
+	var into_score = Vector2(x, panel_rect.get_center().y - popup.size.y / 2)
+
+	popup.position = below_score + Vector2(0, 12)
+	popup.modulate.a = 0.0
+	popup.scale = Vector2(0.6, 0.6)
+
+	var tween = popup.create_tween()
+	# pop in
+	tween.tween_property(popup, "position", below_score, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(popup, "modulate:a", 1.0, 0.12)
+	tween.parallel().tween_property(popup, "scale", Vector2(1.15, 1.15), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(popup, "scale", Vector2.ONE, 0.08)
+	tween.tween_interval(0.3)
+	# fly up into the score
+	tween.tween_property(popup, "position", into_score, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(popup, "scale", Vector2(0.5, 0.5), 0.22).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(popup, "modulate:a", 0.0, 0.22).set_ease(Tween.EASE_IN)
+	tween.tween_callback(_merge_score.bind(points))
+	tween.tween_callback(popup.queue_free)
+
+func _merge_score(points: int) -> void:
+	popups_in_flight -= 1
+	score += points
+
+	# count the total up to the new score
+	if score_count_tween:
+		score_count_tween.kill()
+	score_count_tween = create_tween()
+	score_count_tween.tween_method(_set_shown_score, shown_score, float(score), 0.35).set_ease(Tween.EASE_OUT)
+
+	# shake + pulse the score panel
+	var rest = _score_panel_resting_position()
+	if score_shake_tween:
+		score_shake_tween.kill()
+	score_panel.position = rest
+	score_panel.pivot_offset = score_panel.size / 2
+	score_shake_tween = create_tween()
+	score_shake_tween.tween_property(score_panel, "scale", Vector2(1.12, 1.12), 0.06)
+	for offset in [-7.0, 6.0, -4.0, 3.0, -1.5, 0.0]:
+		score_shake_tween.tween_property(score_panel, "position", rest + Vector2(offset, 0), 0.035)
+	score_shake_tween.parallel().tween_property(score_panel, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	score_label.modulate = Color(0.357, 0.753, 0.871)
+	score_shake_tween.parallel().tween_property(score_label, "modulate", Color.WHITE, 0.3)
+
+func _set_shown_score(value: float) -> void:
+	shown_score = value
+	score_label.text = str(int(round(value)))
+
+# where the score panel sits when it isn't shaking
+func _score_panel_resting_position() -> Vector2:
+	if score_shake_tween and score_shake_tween.is_running():
+		return score_panel_rest_position
+	score_panel_rest_position = score_panel.position
+	return score_panel_rest_position
 
 # Returns { note: midi note number, accidental: Note.Accidental }
 func generate_note(bass_note: bool) -> Dictionary:

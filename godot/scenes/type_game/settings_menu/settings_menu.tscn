@@ -84,6 +84,31 @@ layout_mode = 2
 text = "24"
 horizontal_alignment = 2
 
+[node name="GameTimeContainer" type="HBoxContainer" parent="CenterContainer/Card/VBoxContainer" unique_id=1415268803]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GameTimeLabel" type="Label" parent="CenterContainer/Card/VBoxContainer/GameTimeContainer" unique_id=1987335620]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Game time"
+
+[node name="GameTimeSelector" type="OptionButton" parent="CenterContainer/Card/VBoxContainer/GameTimeContainer" unique_id=566902178]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 2
+item_count = 5
+popup/item_0/text = "1 min"
+popup/item_0/id = 1
+popup/item_1/text = "2 min"
+popup/item_1/id = 2
+popup/item_2/text = "3 min"
+popup/item_2/id = 3
+popup/item_3/text = "5 min"
+popup/item_3/id = 5
+popup/item_4/text = "10 min"
+popup/item_4/id = 10
+
 [node name="NoteLineTypeContainer" type="HBoxContainer" parent="CenterContainer/Card/VBoxContainer" unique_id=1146615535]
 layout_mode = 2
 theme_override_constants/separation = 12

@@ -38,6 +38,7 @@ const SETTINGS_SECTION = "game"
 var include_sharps: bool = false
 var include_flats: bool = false
 var show_note_name: bool = true
+var game_minutes: int = 3
 var note_range: int = 24
 var note_lines: NoteLines = NoteLines.VIOLIN_AND_BASS
 
@@ -67,6 +68,7 @@ func load_settings() -> void:
 	include_sharps = config.get_value(SETTINGS_SECTION, "include_sharps", include_sharps)
 	include_flats = config.get_value(SETTINGS_SECTION, "include_flats", include_flats)
 	show_note_name = config.get_value(SETTINGS_SECTION, "show_note_name", show_note_name)
+	game_minutes = config.get_value(SETTINGS_SECTION, "game_minutes", game_minutes)
 	note_range = config.get_value(SETTINGS_SECTION, "note_range", note_range)
 	note_lines = config.get_value(SETTINGS_SECTION, "note_lines", note_lines)
 
@@ -76,6 +78,7 @@ func save_settings() -> void:
 	config.set_value(SETTINGS_SECTION, "include_sharps", include_sharps)
 	config.set_value(SETTINGS_SECTION, "include_flats", include_flats)
 	config.set_value(SETTINGS_SECTION, "show_note_name", show_note_name)
+	config.set_value(SETTINGS_SECTION, "game_minutes", game_minutes)
 	config.set_value(SETTINGS_SECTION, "note_range", note_range)
 	config.set_value(SETTINGS_SECTION, "note_lines", note_lines)
 	config.save(SETTINGS_FILE_PATH)
