@@ -7,14 +7,14 @@ shader_type canvas_item;
 // change them there, the defaults below only apply to new materials.
 
 // direction the pattern travels in, in pixels per second (+y is down)
-uniform vec2 velocity = vec2(24.0, 24.0);
+uniform vec2 velocity = vec2(12.0, 12.0);
 // rotates the pattern (the movement direction stays on screen as set above)
 uniform float rotation_degrees : hint_range(-180.0, 180.0) = -45.0;
 // how far (in pixels) the wave bends the pattern
 uniform float wave_strength : hint_range(0.0, 12.0) = 3.0;
 // how many pixels one wave is long
 uniform float wave_length = 160.0;
-uniform float wave_speed = 1.2;
+uniform float wave_speed = 0.6;
 // strength of the light band sweeping across the screen
 uniform float shimmer_strength : hint_range(0.0, 0.5) = 0.08;
 uniform float shimmer_speed = 0.15;
