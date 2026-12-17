@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dxngy6k2ptp5f" path="res://assets/Brown.png" id="1_q4vcb"]
 [ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="4_hxfcy"]
 [ext_resource type="PackedScene" uid="uid://ca5qdb0pgigvq" path="res://scenes/confirm_dialog.tscn" id="4_migc0"]
+[ext_resource type="Material" path="res://theme/moving_background.tres" id="bg_material"]
 
 [node name="SetupMenu" type="Control" unique_id=1742286733]
 layout_mode = 3
@@ -21,6 +22,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+material = ExtResource("bg_material")
+texture_repeat = 2
 texture = ExtResource("1_q4vcb")
 stretch_mode = 1
 

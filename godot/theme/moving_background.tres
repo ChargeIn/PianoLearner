@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://theme/moving_background.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/velocity = Vector2(24, 24)
+shader_parameter/rotation_degrees = -45.0
+shader_parameter/wave_strength = 3.0
+shader_parameter/wave_length = 160.0
+shader_parameter/wave_speed = 1.2
+shader_parameter/shimmer_strength = 0.08
+shader_parameter/shimmer_speed = 0.15
+shader_parameter/shimmer_angle_degrees = 135.0
+shader_parameter/vignette_strength = 0.25

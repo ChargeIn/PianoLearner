@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://6tmxsqdw51i" path="res://assets/originals/lines.png" id="3_tiefp"]
 [ext_resource type="Texture2D" uid="uid://2il72r76xvch" path="res://assets/originals/violin-key.png" id="4_tiefp"]
 [ext_resource type="Texture2D" uid="uid://b5we7kxt2kujl" path="res://assets/originals/bass-key.png" id="4_yoc40"]
+[ext_resource type="Material" path="res://theme/moving_background.tres" id="bg_material"]
 
 [node name="TypeGame" type="Control" unique_id=1518068139]
 layout_mode = 3
@@ -22,6 +23,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+material = ExtResource("bg_material")
+texture_repeat = 2
 texture = ExtResource("1_cl2th")
 stretch_mode = 1
 

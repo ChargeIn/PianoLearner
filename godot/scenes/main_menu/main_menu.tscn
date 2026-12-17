@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://wk78xtt5iqy7" path="res://scenes/main_menu/main_menu.gd" id="1_3shxk"]
 [ext_resource type="Texture2D" uid="uid://dxngy6k2ptp5f" path="res://assets/Brown.png" id="2_bws42"]
 [ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="3_bws42"]
+[ext_resource type="Material" path="res://theme/moving_background.tres" id="bg_material"]
 
 [node name="MainMenu" type="Control" unique_id=152141989]
 layout_mode = 3
@@ -20,6 +21,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+material = ExtResource("bg_material")
+texture_repeat = 2
 texture = ExtResource("2_bws42")
 stretch_mode = 1
 
