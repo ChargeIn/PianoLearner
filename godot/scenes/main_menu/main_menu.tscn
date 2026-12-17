@@ -17,14 +17,14 @@ theme = ExtResource("ui_theme")
 script = ExtResource("1_3shxk")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=596592780]
+texture_repeat = 2
+material = ExtResource("bg_material")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-material = ExtResource("bg_material")
-texture_repeat = 2
 texture = ExtResource("2_bws42")
 stretch_mode = 1
 
