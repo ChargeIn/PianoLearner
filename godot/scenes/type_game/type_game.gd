@@ -211,15 +211,15 @@ func _merge_score(points: int) -> void:
 	score_count_tween = create_tween()
 	score_count_tween.tween_method(_set_shown_score, shown_score, float(score), 0.35).set_ease(Tween.EASE_OUT)
 
-	# shake + pulse the score panel
+	# a subtle shake + pulse of the score panel
 	var rest = _score_panel_resting_position()
 	if score_shake_tween:
 		score_shake_tween.kill()
 	score_panel.position = rest
 	score_panel.pivot_offset = score_panel.size / 2
 	score_shake_tween = create_tween()
-	score_shake_tween.tween_property(score_panel, "scale", Vector2(1.12, 1.12), 0.06)
-	for offset in [-7.0, 6.0, -4.0, 3.0, -1.5, 0.0]:
+	score_shake_tween.tween_property(score_panel, "scale", Vector2(1.02, 1.02), 0.06)
+	for offset in [-2.5, 2.0, -1.0, 0.0]:
 		score_shake_tween.tween_property(score_panel, "position", rest + Vector2(offset, 0), 0.035)
 	score_shake_tween.parallel().tween_property(score_panel, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	score_label.modulate = Color(0.357, 0.753, 0.871)
