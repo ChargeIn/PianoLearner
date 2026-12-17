@@ -25,6 +25,21 @@ signal note_pressed(note: int)
 var is_loaded = false
 var is_device_connected = false
 
+# --- Game settings (edited in the settings menu before a game starts) ---
+enum NoteLines {
+	VIOLIN_AND_BASS,
+	VIOLIN_ONLY,
+	BASS_ONLY,
+}
+
+const SETTINGS_FILE_PATH = "user://settings.cfg"
+const SETTINGS_SECTION = "game"
+
+var include_sharps: bool = false
+var include_flats: bool = false
+var note_range: int = 24
+var note_lines: NoteLines = NoteLines.VIOLIN_AND_BASS
+
 func _ready() -> void:
 	if Engine.has_singleton(connector_plugin_name):
 		connector_plugin = Engine.get_singleton(connector_plugin_name)
@@ -35,10 +50,32 @@ func _ready() -> void:
 		is_loaded = false
 		printerr("Couldn't find plugin " + connector_plugin_name)
 
+	load_settings()
+
 
 func _load_save():
 	var save_file = FileAccess.open(save_file_path, FileAccess.READ)
 	# TODO add save file logic
+
+
+func load_settings() -> void:
+	var config = ConfigFile.new()
+	if config.load(SETTINGS_FILE_PATH) != OK:
+		return
+
+	include_sharps = config.get_value(SETTINGS_SECTION, "include_sharps", include_sharps)
+	include_flats = config.get_value(SETTINGS_SECTION, "include_flats", include_flats)
+	note_range = config.get_value(SETTINGS_SECTION, "note_range", note_range)
+	note_lines = config.get_value(SETTINGS_SECTION, "note_lines", note_lines)
+
+
+func save_settings() -> void:
+	var config = ConfigFile.new()
+	config.set_value(SETTINGS_SECTION, "include_sharps", include_sharps)
+	config.set_value(SETTINGS_SECTION, "include_flats", include_flats)
+	config.set_value(SETTINGS_SECTION, "note_range", note_range)
+	config.set_value(SETTINGS_SECTION, "note_lines", note_lines)
+	config.save(SETTINGS_FILE_PATH)
 
 
 func switch_scene(path: String) -> void:
@@ -108,6 +145,9 @@ func start_game() -> void:
 		switch_scene("res://scenes/piano_setup/setup_menu.tscn")
 		return
 	
+	switch_scene("res://scenes/type_game/settings_menu/settings_menu.tscn")
+
+func launch_game() -> void:
 	switch_scene("res://scenes/type_game/type_game.tscn")
 
 func to_main_menu() -> void:

@@ -1,5 +1,10 @@
 [gd_scene format=3 uid="uid://bmuiaovqmj42"]
 
+[ext_resource type="Script" uid="uid://bh3m8sfeek2y3" path="res://scenes/type_game/settings_menu/settings_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dxngy6k2ptp5f" path="res://assets/Brown.png" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="3_btn"]
+[ext_resource type="Theme" uid="uid://jtqqgwbwjkiv" path="res://theme/theme.tres" id="4_theme"]
+
 [node name="SettingsMenu" type="Control" unique_id=1462425881]
 layout_mode = 3
 anchors_preset = 15
@@ -7,11 +12,41 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("4_theme")
+script = ExtResource("1_script")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1031742201]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+stretch_mode = 1
+
+[node name="Back" parent="." unique_id=1580213307 instance=ExtResource("3_btn")]
+layout_mode = 1
+offset_left = 25.0
+offset_top = 25.0
+offset_right = 125.0
+offset_bottom = 59.0
+text = "Back"
+label = "Back"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1931744110]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -130.0
+offset_right = 200.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 19
 
 [node name="RangeContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=818035204]
@@ -23,14 +58,20 @@ layout_mode = 2
 text = "Note range"
 
 [node name="RangeValueLabel" type="Label" parent="VBoxContainer/RangeContainer" unique_id=2121076596]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
-text = "12"
+text = "24"
 
 [node name="NoteRange" type="HSlider" parent="VBoxContainer/RangeContainer" unique_id=907707967]
-custom_minimum_size = Vector2(300, 0)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
+min_value = 2.0
 max_value = 24.0
+value = 24.0
 
 [node name="NoteLineTypeContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1146615535]
 layout_mode = 2
@@ -41,22 +82,49 @@ layout_mode = 2
 text = "Game mode"
 
 [node name="NoteLineTypeSelector" type="OptionButton" parent="VBoxContainer/NoteLineTypeContainer" unique_id=687620918]
+unique_name_in_owner = true
 layout_mode = 2
+selected = 0
 item_count = 3
-popup/item_0/text = "Violine & bass notes"
+popup/item_0/text = "Violin & bass notes"
 popup/item_0/id = 0
-popup/item_1/text = "Violine notes"
+popup/item_1/text = "Violin notes"
 popup/item_1/id = 1
 popup/item_2/text = "Bass notes"
 popup/item_2/id = 2
 
-[node name="NoteTypesContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1916875611]
+[node name="SharpsContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1916875611]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="WNOLabel" type="Label" parent="VBoxContainer/NoteTypesContainer" unique_id=1137991105]
+[node name="SharpsLabel" type="Label" parent="VBoxContainer/SharpsContainer" unique_id=1137991105]
 layout_mode = 2
-text = "White notes only"
+size_flags_horizontal = 3
+text = "Include notes with # (sharp)"
 
-[node name="WhiteNotesOnly" type="CheckButton" parent="VBoxContainer/NoteTypesContainer" unique_id=1277435080]
+[node name="IncludeSharps" type="CheckButton" parent="VBoxContainer/SharpsContainer" unique_id=1277435080]
+unique_name_in_owner = true
 layout_mode = 2
+
+[node name="FlatsContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1729810342]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FlatsLabel" type="Label" parent="VBoxContainer/FlatsContainer" unique_id=1405377861]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Include notes with b (flat)"
+
+[node name="IncludeFlats" type="CheckButton" parent="VBoxContainer/FlatsContainer" unique_id=880364127]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Start" parent="VBoxContainer" unique_id=1349802216 instance=ExtResource("3_btn")]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Start"
+label = "Start"
+
+[connection signal="pressed" from="Back" to="." method="_on_back_pressed"]
+[connection signal="value_changed" from="VBoxContainer/RangeContainer/NoteRange" to="." method="_on_note_range_value_changed"]
+[connection signal="pressed" from="VBoxContainer/Start" to="." method="_on_start_pressed"]

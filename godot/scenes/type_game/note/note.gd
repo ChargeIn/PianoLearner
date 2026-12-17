@@ -1,9 +1,23 @@
+class_name Note
 extends Sprite2D
-	
+
+enum Accidental {
+	NONE,
+	SHARP,
+	FLAT,
+}
+
 @export var noteType: int
 @export var isBassNote: bool
+@export var accidental: Accidental = Accidental.NONE
 
 @export var helper_line: PackedScene = preload("res://scenes/type_game/note/helper_line.tscn")
+
+const SHARP_TEXTURE = preload("res://assets/originals/hash.png")
+const FLAT_TEXTURE = preload("res://assets/originals/b.png")
+# offsets that put the sign left of the note head, centered on its line
+const SHARP_OFFSET = Vector2(-42, 46)
+const FLAT_OFFSET = Vector2(-42, 38)
 
 var linePosition = 0
 var lineHeight = 10.5 # line height 18 px  + 3 px line it self  => 21px / 2
@@ -12,10 +26,20 @@ const zero_position_bass = 258
 
 var helper_lines = []
 
-func init(type: int, is_bass_note: bool) -> void:
+func init(type: int, is_bass_note: bool, note_accidental: Accidental = Accidental.NONE) -> void:
 	noteType = type
 	isBassNote = is_bass_note
-	initNoteFromeType(type, is_bass_note)
+	accidental = note_accidental
+	
+	# a sharp sits on the line of the natural note below it, a flat on the one above it
+	var natural = type
+	if accidental == Accidental.SHARP:
+		natural = type - 1
+	elif accidental == Accidental.FLAT:
+		natural = type + 1
+	
+	initNoteFromeType(natural, is_bass_note)
+	spawnAccidental()
 
 func move(x: int, y: int) -> void:
 	position += Vector2(x, y - linePosition * lineHeight)
@@ -89,6 +113,15 @@ func initNoteFromeType(type: int, is_bass: bool) -> void:
 		elif type <= 61:
 			spawnHelperLine(0)
 	
+
+func spawnAccidental() -> void:
+	if accidental == Accidental.NONE:
+		return
+	
+	var sprite = Sprite2D.new()
+	sprite.texture = SHARP_TEXTURE if accidental == Accidental.SHARP else FLAT_TEXTURE
+	sprite.position = SHARP_OFFSET if accidental == Accidental.SHARP else FLAT_OFFSET
+	add_child(sprite)
 
 func spawnHelperLine(line: int) -> void:
 	var sprite: Sprite2D = helper_line.instantiate()
