@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bhhysabmdiuua" path="res://base_components/button.gd" id="2_13ssc"]
 
 [node name="Btn" type="Button" unique_id=2064693312]
-custom_minimum_size = Vector2(100, 34)
+custom_minimum_size = Vector2(120, 48)
 theme = ExtResource("1_5ua2o")
 text = "Button"
 script = ExtResource("2_13ssc")

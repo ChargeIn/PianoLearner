@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="4_hxfcy"]
 [ext_resource type="PackedScene" uid="uid://ca5qdb0pgigvq" path="res://scenes/confirm_dialog.tscn" id="4_migc0"]
 [ext_resource type="Material" path="res://theme/moving_background.tres" id="bg_material"]
+[ext_resource type="Theme" uid="uid://jtqqgwbwjkiv" path="res://theme/theme.tres" id="ui_theme"]
 
 [node name="SetupMenu" type="Control" unique_id=1742286733]
 layout_mode = 3
@@ -13,6 +14,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("ui_theme")
 script = ExtResource("1_h8t14")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1469089352]
@@ -31,50 +33,70 @@ stretch_mode = 1
 layout_mode = 1
 offset_left = 25.0
 offset_top = 25.0
-offset_right = 125.0
-offset_bottom = 59.0
+offset_right = 155.0
+offset_bottom = 73.0
 text = "Back"
 label = "Back"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=957382051]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=2104836262]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -79.0
-offset_top = -37.5
-offset_right = 79.0
-offset_bottom = 37.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+mouse_filter = 2
 
-[node name="ResultContainer" type="VBoxContainer" parent="VBoxContainer" unique_id=259780192]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="DeviceList" type="VBoxContainer" parent="VBoxContainer/ResultContainer" unique_id=1650633995]
-unique_name_in_owner = true
+[node name="Card" type="PanelContainer" parent="CenterContainer" unique_id=957382051]
+custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
 
-[node name="Cancel" parent="VBoxContainer/ResultContainer" unique_id=1674051037 instance=ExtResource("4_hxfcy")]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Card" unique_id=1233716395]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=1287530044]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Connect piano"
+
+[node name="Hint" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=180725962]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Turn on your Bluetooth piano, then scan."
+autowrap_mode = 3
+
+[node name="ResultContainer" type="VBoxContainer" parent="CenterContainer/Card/VBoxContainer" unique_id=259780192]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DeviceList" type="VBoxContainer" parent="CenterContainer/Card/VBoxContainer/ResultContainer" unique_id=1650633995]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Cancel" parent="CenterContainer/Card/VBoxContainer/ResultContainer" unique_id=1674051037 instance=ExtResource("4_hxfcy")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 48)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
 text = "Stop scan"
 label = "Stop scan"
 
-[node name="ScanDevices" parent="VBoxContainer" unique_id=1852411776 instance=ExtResource("4_hxfcy")]
+[node name="ScanDevices" parent="CenterContainer/Card/VBoxContainer" unique_id=1852411776 instance=ExtResource("4_hxfcy")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 48)
 layout_mode = 2
 text = "Scan for devices"
 label = "Scan for devices"
 
-[node name="ErrorLabel" type="Label" parent="VBoxContainer" unique_id=2038765023]
+[node name="ErrorLabel" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=2038765023]
+visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.174173, 0.127216, 1)
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+autowrap_mode = 3
 
 [node name="ConfirmDialog" parent="." unique_id=1597127797 instance=ExtResource("4_migc0")]
 unique_name_in_owner = true
@@ -82,5 +104,5 @@ visible = false
 layout_mode = 1
 
 [connection signal="pressed" from="Back" to="." method="_on_back_pressed"]
-[connection signal="pressed" from="VBoxContainer/ResultContainer/Cancel" to="." method="_on_cancel_pressed"]
-[connection signal="pressed" from="VBoxContainer/ScanDevices" to="." method="_on_scan_devices_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/ResultContainer/Cancel" to="." method="_on_cancel_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/ScanDevices" to="." method="_on_scan_devices_pressed"]

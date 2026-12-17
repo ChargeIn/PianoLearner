@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dxngy6k2ptp5f" path="res://assets/Brown.png" id="2_bws42"]
 [ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="3_bws42"]
 [ext_resource type="Material" path="res://theme/moving_background.tres" id="bg_material"]
+[ext_resource type="Theme" uid="uid://jtqqgwbwjkiv" path="res://theme/theme.tres" id="ui_theme"]
 
 [node name="MainMenu" type="Control" unique_id=152141989]
 layout_mode = 3
@@ -12,6 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("ui_theme")
 script = ExtResource("1_3shxk")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=596592780]
@@ -26,33 +28,61 @@ texture_repeat = 2
 texture = ExtResource("2_bws42")
 stretch_mode = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=36608304]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1841207733]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -43.5
-offset_top = -66.5
-offset_right = 43.5
-offset_bottom = 66.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+mouse_filter = 2
 
-[node name="Play" parent="VBoxContainer" unique_id=612368191 instance=ExtResource("3_bws42")]
+[node name="Card" type="PanelContainer" parent="CenterContainer" unique_id=36608304]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Card" unique_id=1170538214]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=903713420]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Piano Learner"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=1502962391]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Learn to read notes by playing them"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="CenterContainer/Card/VBoxContainer" unique_id=1395207051]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="Play" parent="CenterContainer/Card/VBoxContainer" unique_id=612368191 instance=ExtResource("3_bws42")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 48)
 layout_mode = 2
 text = "Play"
 label = "Play"
 
-[node name="Close" parent="VBoxContainer" unique_id=1082902352 instance=ExtResource("3_bws42")]
+[node name="Close" parent="CenterContainer/Card/VBoxContainer" unique_id=1082902352 instance=ExtResource("3_bws42")]
+custom_minimum_size = Vector2(100, 48)
 layout_mode = 2
+theme_type_variation = &"SecondaryButton"
 text = "Close"
 label = "Close"
 
-[node name="ErrorLabel" type="Label" parent="VBoxContainer" unique_id=115389591]
+[node name="ErrorLabel" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=115389591]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(290, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.174173, 0.127216, 1)
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
 
-[connection signal="pressed" from="VBoxContainer/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/Close" to="." method="_on_close_pressed"]
