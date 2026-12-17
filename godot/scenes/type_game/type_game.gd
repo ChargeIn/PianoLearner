@@ -13,6 +13,8 @@ const LOWEST_BASS_NOTE = 36;
 var last_spawned_note = -1
 
 var spawned_notes = []
+# true while a correctly played note is vanishing; key presses are ignored meanwhile
+var is_vanishing = false
 
 func _ready() -> void:
 	PianoManager.note_pressed.connect(_note_pressed)
@@ -50,7 +52,13 @@ func _spawn_note() -> void:
 	note_name_label.text = get_note_name(generated.note, generated.accidental)
 
 func _note_pressed(note: int) -> void:
+	if is_vanishing:
+		return
 	if spawned_notes.size() == 1 && spawned_notes.get(0).noteType == note:
+		is_vanishing = true
+		var played_note = spawned_notes.pop_back()
+		await played_note.vanish()
+		is_vanishing = false
 		_spawn_note()
 
 # Returns { note: midi note number, accidental: Note.Accidental }
