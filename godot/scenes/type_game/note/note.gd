@@ -14,8 +14,8 @@ enum Accidental {
 @export var helper_line: PackedScene = preload("res://scenes/type_game/note/helper_line.tscn")
 
 const FLASH_SHADER = preload("res://scenes/type_game/note/note_flash.gdshader")
-# where the note head sits relative to the sprite's center: the vanish animation grows around it
-const HEAD_OFFSET = Vector2(-14, 46.5)
+# how far a correctly played note floats up while it fades out
+const RISE_DISTANCE = 20.0
 
 const SHARP_TEXTURE = preload("res://assets/originals/hash.png")
 const FLAT_TEXTURE = preload("res://assets/originals/b.png")
@@ -140,25 +140,27 @@ func clearHelperLines() -> void:
 		remove_child(line)
 	
 
-# Played correctly: light up, then grow a little and fade out. Frees the note when done.
+# Played correctly: light up, then float upwards while fading out. Frees the note when done.
 func vanish() -> void:
+	# the ledger lines belong to the staff, so they don't float away with the note
+	for line in helper_lines:
+		line.hide()
+
 	var flash_material = ShaderMaterial.new()
 	flash_material.shader = FLASH_SHADER
 	material = flash_material
 
-	var start_position = position
 	var tween = create_tween()
 	# (a freshly created material has no "shader_parameter/flash" property yet, so set it via a method)
 	tween.tween_method(func(value: float): flash_material.set_shader_parameter("flash", value), 0.0, 1.0, 0.08)
-	tween.tween_interval(0.06)
-	# grow and fade at the same time
-	tween.tween_method(_grow_around_head.bind(start_position), 1.0, 1.35, 0.26) \
-		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(self, "modulate:a", 0.0, 0.26).set_ease(Tween.EASE_IN)
+	# fade out right after the flash ...
+	tween.tween_property(self, "modulate:a", 0.0, 0.43)
+	# ... while drifting up gently; the drift is slower than the fade, so the note
+	# is gone before it reaches RISE_DISTANCE and is freed as soon as it has faded
+	var rise = create_tween()
+	rise.tween_interval(0.08)
+	rise.tween_property(self, "position:y", position.y - RISE_DISTANCE, 0.45) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await tween.finished
+	rise.kill()
 	queue_free()
-
-func _grow_around_head(grow: float, start_position: Vector2) -> void:
-	scale = Vector2(grow, grow)
-	# keep the note head in place while the sprite scales around its own center
-	position = start_position - HEAD_OFFSET * (grow - 1.0)
