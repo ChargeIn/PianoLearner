@@ -8,8 +8,8 @@ A simple android app based on java & godot that aims to enable the user to play 
 
 ![Start](https://github.com/ChargeIn/PianoLearner/blob/master/.github/start.png)
 ![Settings](https://github.com/ChargeIn/PianoLearner/blob/master/.github/settings.png)
-![Game](https://github.com/ChargeIn/PianoLearner/blob/master/.github/score.png)
-![Score](https://github.com/ChargeIn/PianoLearner/blob/master/.github/game.png)
+![Game](https://github.com/ChargeIn/PianoLearner/blob/master/.github/game.png)
+![Score](https://github.com/ChargeIn/PianoLearner/blob/master/.github/score.png)
 
 ## Usage
 
