@@ -19,9 +19,11 @@ const RISE_DISTANCE = 20.0
 
 const SHARP_TEXTURE = preload("res://assets/originals/hash.png")
 const FLAT_TEXTURE = preload("res://assets/originals/b.png")
+# size of the sharp/flat sign relative to its texture
+const ACCIDENTAL_SCALE = 0.9
 # offsets that put the sign left of the note head, centered on its line
-const SHARP_OFFSET = Vector2(-42, 46)
-const FLAT_OFFSET = Vector2(-42, 38)
+const SHARP_OFFSET = Vector2(-39.5, 46)
+const FLAT_OFFSET = Vector2(-39.5, 39)
 
 var linePosition = 0
 var lineHeight = 10.5 # line height 18 px  + 3 px line it self  => 21px / 2
@@ -125,6 +127,7 @@ func spawnAccidental() -> void:
 	var sprite = Sprite2D.new()
 	sprite.texture = SHARP_TEXTURE if accidental == Accidental.SHARP else FLAT_TEXTURE
 	sprite.position = SHARP_OFFSET if accidental == Accidental.SHARP else FLAT_OFFSET
+	sprite.scale = Vector2(ACCIDENTAL_SCALE, ACCIDENTAL_SCALE)
 	sprite.use_parent_material = true # flashes together with the note
 	add_child(sprite)
 
