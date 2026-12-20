@@ -17,6 +17,8 @@ extends Control
 
 const LOWEST_VIOLIN_NOTE = 57
 const LOWEST_BASS_NOTE = 36;
+# share of notes that are sharps/flats when at least one of them is enabled
+const ACCIDENTAL_CHANCE = 1.0 / 3.0
 
 var last_spawned_note = -1
 
@@ -259,7 +261,13 @@ func generate_note(bass_note: bool) -> Dictionary:
 	var filtered = candidates.filter(func(c): return c.note != last_spawned_note)
 	if !filtered.is_empty():
 		candidates = filtered
-	
+
+	# roughly every third note is a sharp/flat, no matter if one or both are enabled
+	var naturals = candidates.filter(func(c): return c.accidental == Note.Accidental.NONE)
+	var accidentals = candidates.filter(func(c): return c.accidental != Note.Accidental.NONE)
+	if !naturals.is_empty() && !accidentals.is_empty():
+		candidates = accidentals if randf() < ACCIDENTAL_CHANCE else naturals
+
 	var chosen: Dictionary = candidates.pick_random()
 	last_spawned_note = chosen.note
 	return chosen
