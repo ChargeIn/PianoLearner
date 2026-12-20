@@ -12,7 +12,7 @@ extends Control
 @onready var score_panel: Control = %ScorePanel
 @onready var score_caption: Label = %Caption
 @onready var timer_panel: Control = %TimerPanel
-@onready var back_button: Button = %BackButton
+@onready var end_buttons: Control = %EndButtons
 @onready var staff: Control = $VBoxContainer
 
 const LOWEST_VIOLIN_NOTE = 57
@@ -112,7 +112,7 @@ func _format_countdown(msec: int) -> String:
 	var seconds = int(ceil(msec / 1000.0))
 	return "%d:%02d" % [seconds / 60, seconds % 60]
 
-# time is up: hide the notes, move the score to the middle and show a back button
+# time is up: hide the notes, move the score to the middle and show back/restart buttons
 func _end_game() -> void:
 	is_game_over = true
 	timer_label.text = _format_countdown(0)
@@ -145,17 +145,21 @@ func _end_game() -> void:
 		timer_panel.hide()
 		score_caption.text = "FINAL SCORE")
 
-	# back button fades in below the score
+	# back and restart buttons fade in below the score
 	var button_top = score_center.y + score_panel.size.y * final_scale / 2 + 28
-	back_button.position = Vector2(score_center.x - back_button.size.x / 2, button_top + 16)
-	back_button.modulate.a = 0.0
-	back_button.show()
-	tween.tween_property(back_button, "modulate:a", 1.0, 0.3)
-	tween.parallel().tween_property(back_button, "position:y", button_top, 0.3) \
+	end_buttons.size = end_buttons.get_combined_minimum_size()
+	end_buttons.position = Vector2(score_center.x - end_buttons.size.x / 2, button_top + 16)
+	end_buttons.modulate.a = 0.0
+	end_buttons.show()
+	tween.tween_property(end_buttons, "modulate:a", 1.0, 0.3)
+	tween.parallel().tween_property(end_buttons, "position:y", button_top, 0.3) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _on_back_pressed() -> void:
 	PianoManager.to_main_menu()
+
+func _on_restart_pressed() -> void:
+	PianoManager.launch_game()
 
 # 100 points within the first second, then linearly fewer (in steps of 5) down to 5 points at 4 seconds
 static func points_for_time(seconds: float) -> int:
