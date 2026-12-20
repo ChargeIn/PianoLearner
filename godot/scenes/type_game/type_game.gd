@@ -14,10 +14,13 @@ extends Control
 @onready var timer_panel: Control = %TimerPanel
 @onready var end_buttons: Control = %EndButtons
 @onready var in_game_back_button: Button = %InGameBackButton
+@onready var highscore_panel: Control = %HighscorePanel
+@onready var highscore_list: VBoxContainer = %HighscoreList
 @onready var staff: Control = $VBoxContainer
 
 const LOWEST_VIOLIN_NOTE = 57
 const LOWEST_BASS_NOTE = 36;
+const HIGHLIGHT_COLOR = Color(0.357, 0.753, 0.871)
 # share of notes that are sharps/flats when at least one of them is enabled
 const ACCIDENTAL_CHANCE = 1.0 / 3.0
 
@@ -49,6 +52,10 @@ var shown_score = 0.0
 var score_count_tween: Tween
 var score_shake_tween: Tween
 var score_panel_rest_position = Vector2.ZERO
+# the final score grows by using bigger fonts (scaling the panel would make the text blurry)
+var score_zoom = 1.0
+var score_zoom_center = Vector2.ZERO
+var score_base_sizes = {}
 
 func _ready() -> void:
 	PianoManager.note_pressed.connect(_note_pressed)
@@ -115,7 +122,7 @@ func _format_countdown(msec: int) -> String:
 	var seconds = int(ceil(msec / 1000.0))
 	return "%d:%02d" % [seconds / 60, seconds % 60]
 
-# time is up: hide the notes, move the score to the middle and show back/restart buttons
+# time is up: hide the notes, move the score to the middle and show back/restart buttons and the best scores
 func _end_game() -> void:
 	is_game_over = true
 	timer_label.text = _format_countdown(0)
@@ -129,18 +136,45 @@ func _end_game() -> void:
 	score_panel.scale = Vector2.ONE
 	score_label.modulate = Color.WHITE
 
+	# save the score and fill the list of best scores for these settings
+	var place = PianoManager.add_highscore(score)
+	_fill_highscore_list(PianoManager.get_highscores(), place)
+	var final_caption = "NEW HIGHSCORE!" if place == 0 else "FINAL SCORE"
+
+	# score, buttons and best scores are stacked and centred on the screen together
 	var final_scale = 1.6
-	var score_center = hud.size / 2 + Vector2(0, -40)
-	score_panel.pivot_offset = score_panel.size / 2
+	score_base_sizes = {
+		"caption": score_caption.get_theme_font_size("font_size"),
+		"value": score_label.get_theme_font_size("font_size"),
+		"width": score_panel.custom_minimum_size.x,
+	}
+	var start_center = score_panel.position + score_panel.size / 2
+	# measure the panel at its final size, then go back to the start
+	score_zoom = final_scale
+	_apply_score_zoom()
+	var score_height = score_panel.size.y
+	score_zoom = 1.0
+	score_zoom_center = start_center
+	_apply_score_zoom()
+	var buttons_gap = 28
+	var highscores_gap = 16
+	end_buttons.size = end_buttons.get_combined_minimum_size()
+	highscore_panel.size = highscore_panel.get_combined_minimum_size()
+	var total_height = score_height + buttons_gap + end_buttons.size.y + highscores_gap + highscore_panel.size.y
+	var score_center = Vector2(hud.size.x / 2, (hud.size.y - total_height) / 2 + score_height / 2)
 
 	var tween = create_tween()
 	tween.set_parallel(true)
 	in_game_back_button.disabled = true
 	for faded in [staff, note_name_label, timer_panel, in_game_back_button]:
 		tween.tween_property(faded, "modulate:a", 0.0, 0.4)
-	tween.tween_property(score_panel, "position", score_center - score_panel.size / 2, 0.6) \
+	tween.tween_method(func(center: Vector2):
+		score_zoom_center = center
+		_apply_score_zoom(), start_center, score_center, 0.6) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(score_panel, "scale", Vector2(final_scale, final_scale), 0.6) \
+	tween.tween_method(func(zoom: float):
+		score_zoom = zoom
+		_apply_score_zoom(), 1.0, final_scale, 0.6) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.set_parallel(false)
 	tween.tween_callback(func():
@@ -148,17 +182,68 @@ func _end_game() -> void:
 		note_name_label.hide()
 		timer_panel.hide()
 		in_game_back_button.hide()
-		score_caption.text = "FINAL SCORE")
+		score_caption.text = final_caption
+		_apply_score_zoom())
 
 	# back and restart buttons fade in below the score
-	var button_top = score_center.y + score_panel.size.y * final_scale / 2 + 28
-	end_buttons.size = end_buttons.get_combined_minimum_size()
+	var button_top = score_center.y + score_height / 2 + buttons_gap
 	end_buttons.position = Vector2(score_center.x - end_buttons.size.x / 2, button_top + 16)
 	end_buttons.modulate.a = 0.0
 	end_buttons.show()
 	tween.tween_property(end_buttons, "modulate:a", 1.0, 0.3)
 	tween.parallel().tween_property(end_buttons, "position:y", button_top, 0.3) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	# best scores below the buttons
+	var highscores_top = button_top + end_buttons.size.y + highscores_gap
+	highscore_panel.position = Vector2(score_center.x - highscore_panel.size.x / 2, highscores_top + 16)
+	highscore_panel.modulate.a = 0.0
+	highscore_panel.show()
+	tween.parallel().tween_property(highscore_panel, "modulate:a", 1.0, 0.3)
+	tween.parallel().tween_property(highscore_panel, "position:y", highscores_top, 0.3) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+# sizes the score panel by score_zoom (with real font sizes, so the text stays sharp) around score_zoom_center
+func _apply_score_zoom() -> void:
+	score_caption.add_theme_font_size_override("font_size", roundi(score_base_sizes.caption * score_zoom))
+	score_label.add_theme_font_size_override("font_size", roundi(score_base_sizes.value * score_zoom))
+	score_panel.custom_minimum_size.x = score_base_sizes.width * score_zoom
+	score_panel.size = score_panel.get_combined_minimum_size()
+	score_panel.position = score_zoom_center - score_panel.size / 2
+
+# one row per best score: place, points and date; the score of this game is highlighted
+func _fill_highscore_list(entries: Array, new_place: int) -> void:
+	for child in highscore_list.get_children():
+		child.queue_free()
+	if entries.is_empty():
+		highscore_list.add_child(_highscore_label("No scores yet", HORIZONTAL_ALIGNMENT_CENTER))
+		return
+	for i in entries.size():
+		var row = HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var place_label = _highscore_label("%d." % (i + 1), HORIZONTAL_ALIGNMENT_LEFT)
+		place_label.custom_minimum_size.x = 28
+		var score_text = _highscore_label(str(entries[i].score), HORIZONTAL_ALIGNMENT_LEFT)
+		score_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var date_label = _highscore_label(_format_date(entries[i].time), HORIZONTAL_ALIGNMENT_RIGHT)
+		for label in [place_label, score_text, date_label]:
+			if i == new_place:
+				label.add_theme_color_override("font_color", HIGHLIGHT_COLOR)
+			row.add_child(label)
+		highscore_list.add_child(row)
+
+func _highscore_label(text: String, alignment: HorizontalAlignment) -> Label:
+	var label = Label.new()
+	label.theme_type_variation = &"MutedLabel"
+	label.text = text
+	label.horizontal_alignment = alignment
+	return label
+
+# dd.mm.yyyy in the phone's time zone
+func _format_date(unix_time: int) -> String:
+	var local_time = unix_time + Time.get_time_zone_from_system().bias * 60
+	var date = Time.get_datetime_dict_from_unix_time(local_time)
+	return "%02d.%02d.%d" % [date.day, date.month, date.year]
 
 func _on_back_pressed() -> void:
 	PianoManager.to_settings_menu()

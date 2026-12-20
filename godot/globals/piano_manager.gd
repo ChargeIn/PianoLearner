@@ -88,6 +88,47 @@ func save_settings() -> void:
 	config.set_value(SETTINGS_SECTION, "note_lines", note_lines)
 	config.save(SETTINGS_FILE_PATH)
 
+# --- Highscores (stored only on this device, one list per combination of game settings) ---
+const HIGHSCORES_FILE_PATH = "user://highscores.cfg"
+const HIGHSCORES_SECTION = "highscores"
+const HIGHSCORES_PER_SETTINGS = 5
+
+# every setting that changes how hard a game is, so scores are only compared with games played the same way
+func _settings_key() -> String:
+	return "lines%d_range%d_sharps%d_flats%d_names%d_min%d" % [
+		note_lines, note_range, int(include_sharps), int(include_flats), int(show_note_name), game_minutes]
+
+# best scores for the current settings: [{ "score": int, "time": unix seconds }], best first
+func get_highscores() -> Array:
+	var config = ConfigFile.new()
+	config.load(HIGHSCORES_FILE_PATH)
+	return config.get_value(HIGHSCORES_SECTION, _settings_key(), [])
+
+# adds a finished game; returns its place in get_highscores() (0 = new best) or -1 if it didn't make the list
+func add_highscore(score: int) -> int:
+	if score <= 0:
+		return -1
+	var config = ConfigFile.new()
+	config.load(HIGHSCORES_FILE_PATH)
+	var key = _settings_key()
+	var entries: Array = config.get_value(HIGHSCORES_SECTION, key, [])
+	var entry = { "score": score, "time": int(Time.get_unix_time_from_system()) }
+
+	# a new score goes after older ones with the same points, so only beating the best counts as a new highscore
+	var place = entries.size()
+	for i in entries.size():
+		if score > entries[i].score:
+			place = i
+			break
+	if place >= HIGHSCORES_PER_SETTINGS:
+		return -1
+	entries.insert(place, entry)
+	entries.resize(min(entries.size(), HIGHSCORES_PER_SETTINGS))
+
+	config.set_value(HIGHSCORES_SECTION, key, entries)
+	config.save(HIGHSCORES_FILE_PATH)
+	return place
+
 
 func switch_scene(path: String) -> void:
 	get_tree().call_deferred("change_scene_to_file", path)

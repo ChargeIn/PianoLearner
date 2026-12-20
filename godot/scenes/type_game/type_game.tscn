@@ -242,6 +242,33 @@ icon = ExtResource("back_icon")
 icon_alignment = 1
 expand_icon = false
 
+[node name="HighscorePanel" type="PanelContainer" parent="Hud" unique_id=1590347712]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 0
+offset_right = 260.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Hud/HighscorePanel" unique_id=1188264095]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Caption" type="Label" parent="Hud/HighscorePanel/VBoxContainer" unique_id=402871553]
+layout_mode = 2
+theme_type_variation = &"HudCaption"
+text = "BEST SCORES WITH THESE SETTINGS"
+horizontal_alignment = 1
+
+[node name="HighscoreList" type="VBoxContainer" parent="Hud/HighscorePanel/VBoxContainer" unique_id=2093115786]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
 [connection signal="pressed" from="Hud/InGameBackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Hud/EndButtons/BackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Hud/EndButtons/RestartButton" to="." method="_on_restart_pressed"]
