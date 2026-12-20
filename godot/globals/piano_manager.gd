@@ -16,6 +16,7 @@ const DEVICE_LIST_SEPARATOR = "<,>"
 
 const MAIN_MENU_SCENE = "res://scenes/main_menu/main_menu.tscn"
 const SETUP_MENU_SCENE = "res://scenes/piano_setup/setup_menu.tscn"
+const DIFFICULTY_MENU_SCENE = "res://scenes/type_game/difficulty_menu/difficulty_menu.tscn"
 const SETTINGS_MENU_SCENE = "res://scenes/type_game/settings_menu/settings_menu.tscn"
 const GAME_SCENE = "res://scenes/type_game/type_game.tscn"
 
@@ -37,6 +38,13 @@ enum NoteLines {
 	BASS_ONLY,
 }
 
+# how many notes are shown (and have to be played) at once
+enum Difficulty {
+	EASY,     # one note
+	MEDIUM,   # two notes
+	ADVANCED, # two or three notes
+}
+
 const SETTINGS_FILE_PATH = "user://settings.cfg"
 const SETTINGS_SECTION = "game"
 
@@ -46,6 +54,7 @@ var show_note_name: bool = true
 var game_minutes: int = 3
 var note_range: int = 24
 var note_lines: NoteLines = NoteLines.VIOLIN_AND_BASS
+var difficulty: Difficulty = Difficulty.EASY
 
 func _ready() -> void:
 	if Engine.has_singleton(connector_plugin_name):
@@ -76,6 +85,7 @@ func load_settings() -> void:
 	game_minutes = config.get_value(SETTINGS_SECTION, "game_minutes", game_minutes)
 	note_range = config.get_value(SETTINGS_SECTION, "note_range", note_range)
 	note_lines = config.get_value(SETTINGS_SECTION, "note_lines", note_lines)
+	difficulty = config.get_value(SETTINGS_SECTION, "difficulty", difficulty)
 
 
 func save_settings() -> void:
@@ -86,6 +96,7 @@ func save_settings() -> void:
 	config.set_value(SETTINGS_SECTION, "game_minutes", game_minutes)
 	config.set_value(SETTINGS_SECTION, "note_range", note_range)
 	config.set_value(SETTINGS_SECTION, "note_lines", note_lines)
+	config.set_value(SETTINGS_SECTION, "difficulty", difficulty)
 	config.save(SETTINGS_FILE_PATH)
 
 # --- Highscores (stored only on this device, one list per combination of game settings) ---
@@ -95,8 +106,12 @@ const HIGHSCORES_PER_SETTINGS = 4
 
 # every setting that changes how hard a game is, so scores are only compared with games played the same way
 func _settings_key() -> String:
-	return "lines%d_range%d_sharps%d_flats%d_names%d_min%d" % [
+	var key = "lines%d_range%d_sharps%d_flats%d_names%d_min%d" % [
 		note_lines, note_range, int(include_sharps), int(include_flats), int(show_note_name), game_minutes]
+	# easy keeps the key from before difficulties existed, so its saved scores stay
+	if difficulty != Difficulty.EASY:
+		key += "_diff%d" % difficulty
+	return key
 
 # best scores for the current settings: [{ "score": int, "time": unix seconds }], best first
 func get_highscores() -> Array:
@@ -198,7 +213,7 @@ func start_game() -> void:
 		switch_scene(SETUP_MENU_SCENE)
 		return
 	
-	to_settings_menu()
+	to_difficulty_menu()
 
 # the phone's back button / back gesture (quit_on_go_back is off in the project settings)
 func _notification(what: int) -> void:
@@ -211,13 +226,18 @@ func go_back() -> void:
 	match current:
 		GAME_SCENE:
 			to_settings_menu()
-		SETTINGS_MENU_SCENE, SETUP_MENU_SCENE:
+		SETTINGS_MENU_SCENE:
+			to_difficulty_menu()
+		DIFFICULTY_MENU_SCENE, SETUP_MENU_SCENE:
 			to_main_menu()
 		_:
 			get_tree().quit()
 
 func launch_game() -> void:
 	switch_scene(GAME_SCENE)
+
+func to_difficulty_menu() -> void:
+	switch_scene(DIFFICULTY_MENU_SCENE)
 
 func to_settings_menu() -> void:
 	switch_scene(SETTINGS_MENU_SCENE)

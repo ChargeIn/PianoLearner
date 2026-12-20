@@ -9,6 +9,8 @@ extends Control
 @onready var game_time_selector: OptionButton = %GameTimeSelector
 
 func _ready() -> void:
+	$CenterContainer/Card/VBoxContainer/Title.text = "Game settings (%s)" % \
+		["Easy", "Medium", "Advanced"][PianoManager.difficulty]
 	note_range_slider.value = PianoManager.note_range
 	range_value_label.text = str(PianoManager.note_range)
 	note_lines_selector.select(note_lines_selector.get_item_index(PianoManager.note_lines))
@@ -23,7 +25,7 @@ func _on_note_range_value_changed(value: float) -> void:
 	range_value_label.text = str(int(value))
 
 func _on_back_pressed() -> void:
-	PianoManager.to_main_menu()
+	PianoManager.to_difficulty_menu()
 
 func _on_start_pressed() -> void:
 	PianoManager.note_range = int(note_range_slider.value)

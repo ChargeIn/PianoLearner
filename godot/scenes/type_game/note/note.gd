@@ -32,6 +32,17 @@ const zero_position_bass = 258
 
 var helper_lines = []
 
+# position on the staff counted in lines and spaces (7 per octave), so two notes
+# are an octave apart when their positions differ by 7; sharps/flats sit on their natural's position
+static func staff_position(type: int, note_accidental: Accidental) -> int:
+	var natural = type
+	if note_accidental == Accidental.SHARP:
+		natural = type - 1
+	elif note_accidental == Accidental.FLAT:
+		natural = type + 1
+	const STEPS = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
+	return (natural / 12) * 7 + STEPS[natural % 12]
+
 func init(type: int, is_bass_note: bool, note_accidental: Accidental = Accidental.NONE) -> void:
 	noteType = type
 	isBassNote = is_bass_note

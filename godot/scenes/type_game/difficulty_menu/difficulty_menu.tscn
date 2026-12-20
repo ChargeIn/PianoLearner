@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/type_game/difficulty_menu/difficulty_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dxngy6k2ptp5f" path="res://assets/Brown.png" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="3_btn"]
+[ext_resource type="Theme" uid="uid://jtqqgwbwjkiv" path="res://theme/theme.tres" id="4_theme"]
+[ext_resource type="Material" path="res://theme/moving_background.tres" id="bg_material"]
+
+[node name="DifficultyMenu" type="Control" unique_id=1843201977]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_theme")
+script = ExtResource("1_script")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1309258714]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+material = ExtResource("bg_material")
+texture_repeat = 2
+texture = ExtResource("2_bg")
+stretch_mode = 1
+
+[node name="Back" parent="." unique_id=2117730946 instance=ExtResource("3_btn")]
+layout_mode = 1
+offset_left = 25.0
+offset_top = 25.0
+offset_right = 155.0
+offset_bottom = 73.0
+text = "Back"
+label = "Back"
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1665003418]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="CenterContainer" unique_id=1288576034]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Card" unique_id=1960374462]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=1527049610]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Choose difficulty"
+horizontal_alignment = 1
+
+[node name="EasyOption" type="VBoxContainer" parent="CenterContainer/Card/VBoxContainer" unique_id=1066592518]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Easy" parent="CenterContainer/Card/VBoxContainer/EasyOption" unique_id=1420785316 instance=ExtResource("3_btn")]
+custom_minimum_size = Vector2(100, 48)
+layout_mode = 2
+text = "Easy"
+label = "Easy"
+
+[node name="EasyDescription" type="Label" parent="CenterContainer/Card/VBoxContainer/EasyOption" unique_id=1731154094]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "One note at a time"
+horizontal_alignment = 1
+
+[node name="MediumOption" type="VBoxContainer" parent="CenterContainer/Card/VBoxContainer" unique_id=1299316885]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Medium" parent="CenterContainer/Card/VBoxContainer/MediumOption" unique_id=1187243650 instance=ExtResource("3_btn")]
+custom_minimum_size = Vector2(100, 48)
+layout_mode = 2
+text = "Medium"
+label = "Medium"
+
+[node name="MediumDescription" type="Label" parent="CenterContainer/Card/VBoxContainer/MediumOption" unique_id=1951066372]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Two notes at once"
+horizontal_alignment = 1
+
+[node name="AdvancedOption" type="VBoxContainer" parent="CenterContainer/Card/VBoxContainer" unique_id=1876650021]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Advanced" parent="CenterContainer/Card/VBoxContainer/AdvancedOption" unique_id=1610932873 instance=ExtResource("3_btn")]
+custom_minimum_size = Vector2(100, 48)
+layout_mode = 2
+text = "Advanced"
+label = "Advanced"
+
+[node name="AdvancedDescription" type="Label" parent="CenterContainer/Card/VBoxContainer/AdvancedOption" unique_id=1093617745]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Two or three notes at once"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/EasyOption/Easy" to="." method="_on_easy_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/MediumOption/Medium" to="." method="_on_medium_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/AdvancedOption/Advanced" to="." method="_on_advanced_pressed"]

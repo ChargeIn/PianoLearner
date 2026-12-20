@@ -24,21 +24,30 @@ const HIGHLIGHT_COLOR = Color(0.357, 0.753, 0.871)
 # share of notes that are sharps/flats when at least one of them is enabled
 const ACCIDENTAL_CHANCE = 1.0 / 3.0
 
-var last_spawned_note = -1
+# horizontal distance between the notes of one set
+const NOTE_SPACING = 120
+# notes of one set on the same staff are at most an octave (7 staff positions) apart
+const MAX_STAFF_DISTANCE = 7
 
+# keys of the previous set, avoided in the next one so the same key isn't asked twice in a row
+var last_set_notes = []
+
+# notes of the current set that still have to be played
 var spawned_notes = []
-# true while a correctly played note is vanishing; key presses are ignored meanwhile
+# how many notes the current set started with
+var set_size = 1
+# true while the last note of a set is vanishing; key presses are ignored meanwhile
 var is_vanishing = false
 
 # --- timer & score ---
-# full points when a note is hit within this time, then fewer and fewer ...
+# full points when a note is hit within this time (per note of the set), then fewer and fewer ...
 const FULL_POINTS_SECONDS = 0.5
 # ... down to MIN_POINTS from this time on
 const MIN_POINTS_SECONDS = 4.0
 const MAX_POINTS = 100
 const MIN_POINTS = 5
 
-# when the current note appeared (its points depend on how fast it is hit)
+# when the current set appeared (its points depend on how fast it is completed)
 var note_shown_at_msec = 0
 # the game counts down from PianoManager.game_minutes
 var game_started_at_msec = 0
@@ -63,51 +72,85 @@ func _ready() -> void:
 	game_started_at_msec = Time.get_ticks_msec()
 	timer_label.text = _format_countdown(game_duration_msec)
 	note_name_label.visible = PianoManager.show_note_name
-	_spawn_note()
+	_spawn_note_set()
 
-func _spawn_note() -> void:
-	for n in spawned_notes:
-		n.queue_free()
-	
-	spawned_notes.clear()
-	
-	var new_note = note_scene.instantiate()
-	
-	var is_bass: bool
+# how many notes are shown at once for the chosen difficulty
+func _notes_per_set() -> int:
+	match PianoManager.difficulty:
+		PianoManager.Difficulty.MEDIUM:
+			return 2
+		PianoManager.Difficulty.ADVANCED:
+			return randi_range(2, 3)
+		_:
+			return 1
+
+func _random_staff_is_bass() -> bool:
 	match PianoManager.note_lines:
 		PianoManager.NoteLines.VIOLIN_ONLY:
-			is_bass = false
+			return false
 		PianoManager.NoteLines.BASS_ONLY:
-			is_bass = true
+			return true
 		_:
-			is_bass = randi_range(0, 1) == 0
-	
-	var generated: Dictionary = generate_note(is_bass)
-	new_note.init(generated.note, is_bass, generated.accidental)
-	
-	if is_bass:
-		new_note.move(size.x /2, bass_note_spawn.position.y)
-		bass_line.add_child(new_note)
-	else:
-		new_note.move(size.x /2, violin_note_spawn.position.y)
-		violin_line.add_child(new_note)
-	
-	spawned_notes.push_back(new_note)
-	note_name_label.text = get_note_name(generated.note, generated.accidental)
+			return randi_range(0, 1) == 0
+
+# shows a new set of notes side by side; they can be played in any order (or together)
+func _spawn_note_set() -> void:
+	for n in spawned_notes:
+		n.queue_free()
+	spawned_notes.clear()
+
+	var chosen = []
+	for i in _notes_per_set():
+		var is_bass = _random_staff_is_bass()
+		var generated = generate_note(is_bass, chosen)
+		# that staff has no room left (e.g. a small note range): try the other one if it is enabled
+		if generated.is_empty() and PianoManager.note_lines == PianoManager.NoteLines.VIOLIN_AND_BASS:
+			is_bass = !is_bass
+			generated = generate_note(is_bass, chosen)
+		if generated.is_empty():
+			break
+		chosen.push_back(generated)
+
+	set_size = chosen.size()
+	var names = []
+	for i in chosen.size():
+		var generated: Dictionary = chosen[i]
+		var new_note = note_scene.instantiate()
+		new_note.init(generated.note, generated.is_bass, generated.accidental)
+		var x = size.x / 2 + (i - (chosen.size() - 1) / 2.0) * NOTE_SPACING
+		if generated.is_bass:
+			new_note.move(x, bass_note_spawn.position.y)
+			bass_line.add_child(new_note)
+		else:
+			new_note.move(x, violin_note_spawn.position.y)
+			violin_line.add_child(new_note)
+		spawned_notes.push_back(new_note)
+		names.push_back(get_note_name(generated.note, generated.accidental))
+
+	last_set_notes = chosen.map(func(c): return c.note)
+	note_name_label.text = "   ".join(names)
 	note_shown_at_msec = Time.get_ticks_msec()
 
 func _note_pressed(note: int) -> void:
 	if is_vanishing or is_game_over:
 		return
-	if spawned_notes.size() == 1 && spawned_notes.get(0).noteType == note:
-		is_vanishing = true
-		var points = points_for_time((Time.get_ticks_msec() - note_shown_at_msec) / 1000.0)
-		_show_score_popup(points)
-		var played_note = spawned_notes.pop_back()
-		await played_note.vanish()
-		is_vanishing = false
-		if not is_game_over:
-			_spawn_note()
+	var index = spawned_notes.find_custom(func(n): return n.noteType == note)
+	if index == -1:
+		return
+	var played_note = spawned_notes[index]
+	spawned_notes.remove_at(index)
+	if not spawned_notes.is_empty():
+		played_note.vanish()
+		return
+
+	# last note of the set: every note of it scores, depending on how fast the whole set was played
+	is_vanishing = true
+	var seconds = (Time.get_ticks_msec() - note_shown_at_msec) / 1000.0
+	_show_score_popup(set_size * points_for_time(seconds, set_size))
+	await played_note.vanish()
+	is_vanishing = false
+	if not is_game_over:
+		_spawn_note_set()
 
 func _process(_delta: float) -> void:
 	if is_game_over:
@@ -261,13 +304,16 @@ func _on_back_pressed() -> void:
 func _on_restart_pressed() -> void:
 	PianoManager.launch_game()
 
-# 100 points within the first half second, then linearly fewer (in steps of 5) down to 5 points at 4 seconds
-static func points_for_time(seconds: float) -> int:
-	if seconds <= FULL_POINTS_SECONDS:
+# points for each note of a set: 100 if the set took at most half a second per note, then linearly
+# fewer (in steps of 5) down to 5 points at 4 seconds per note
+static func points_for_time(seconds: float, notes_in_set: int = 1) -> int:
+	var full_points_seconds = FULL_POINTS_SECONDS * notes_in_set
+	var min_points_seconds = MIN_POINTS_SECONDS * notes_in_set
+	if seconds <= full_points_seconds:
 		return MAX_POINTS
-	if seconds >= MIN_POINTS_SECONDS:
+	if seconds >= min_points_seconds:
 		return MIN_POINTS
-	var t = (seconds - FULL_POINTS_SECONDS) / (MIN_POINTS_SECONDS - FULL_POINTS_SECONDS)
+	var t = (seconds - full_points_seconds) / (min_points_seconds - full_points_seconds)
 	var points = lerpf(MAX_POINTS, MIN_POINTS, t)
 	return int(round(points / 5.0) * 5)
 
@@ -340,8 +386,10 @@ func _score_panel_resting_position() -> Vector2:
 	score_panel_rest_position = score_panel.position
 	return score_panel_rest_position
 
-# Returns { note: midi note number, accidental: Note.Accidental }
-func generate_note(bass_note: bool) -> Dictionary:
+# Picks one more note for the current set on the given staff.
+# Returns { note: midi note number, accidental: Note.Accidental, is_bass: bool, position: staff position },
+# or {} if no allowed note is left on that staff.
+func generate_note(bass_note: bool, chosen: Array = []) -> Dictionary:
 	var start = LOWEST_BASS_NOTE if bass_note else LOWEST_VIOLIN_NOTE
 	
 	# collect every note the current settings allow
@@ -355,8 +403,21 @@ func generate_note(bass_note: bool) -> Dictionary:
 		if PianoManager.include_flats:
 			candidates.push_back({ "note": note, "accidental": Note.Accidental.FLAT })
 	
-	# avoid asking for the same key twice in a row
-	var filtered = candidates.filter(func(c): return c.note != last_spawned_note)
+	# no key twice in one set, and notes on the same staff at most an octave apart (one hand can reach them)
+	for c in candidates:
+		c.position = Note.staff_position(c.note, c.accidental)
+	candidates = candidates.filter(func(c):
+		for other in chosen:
+			if c.note == other.note:
+				return false
+			if other.is_bass == bass_note and abs(c.position - other.position) > MAX_STAFF_DISTANCE:
+				return false
+		return true)
+	if candidates.is_empty():
+		return {}
+
+	# avoid asking for keys of the previous set again
+	var filtered = candidates.filter(func(c): return not last_set_notes.has(c.note))
 	if !filtered.is_empty():
 		candidates = filtered
 
@@ -366,9 +427,9 @@ func generate_note(bass_note: bool) -> Dictionary:
 	if !naturals.is_empty() && !accidentals.is_empty():
 		candidates = accidentals if randf() < ACCIDENTAL_CHANCE else naturals
 
-	var chosen: Dictionary = candidates.pick_random()
-	last_spawned_note = chosen.note
-	return chosen
+	var picked: Dictionary = candidates.pick_random()
+	picked.is_bass = bass_note
+	return picked
 
 func is_black_note(note: int) -> bool:
 	var base = note % 12
