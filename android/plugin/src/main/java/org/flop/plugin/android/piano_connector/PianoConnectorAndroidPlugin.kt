@@ -1,13 +1,21 @@
 package org.flop.plugin.android.piano_connector
 
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.midi.MidiDevice
+import android.media.midi.MidiDeviceInfo
 import android.media.midi.MidiManager
 import android.media.midi.MidiOutputPort
 import android.media.midi.MidiReceiver
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
@@ -26,6 +34,44 @@ class PianoConnectorAndroidPlugin(godot: Godot) : GodotPlugin(godot) {
 
     var midiDevice: MidiDevice? = null
     var connectedPort: MidiOutputPort? = null
+    private var connectedAddress: String? = null
+
+    // the BLE MIDI service removes the device once the bluetooth link to the piano is gone
+    private val midiDeviceCallback = object : MidiManager.DeviceCallback() {
+        override fun onDeviceRemoved(device: MidiDeviceInfo) {
+            if (device.id == midiDevice?.info?.id) {
+                handleDisconnect()
+            }
+        }
+    }
+
+    // backup for the MIDI callback: the bluetooth link drops or bluetooth gets turned off
+    private val bluetoothReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
+                    val device: BluetoothDevice? =
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                        }
+                    if (device != null && device.address == connectedAddress) {
+                        handleDisconnect()
+                    }
+                }
+
+                BluetoothAdapter.ACTION_STATE_CHANGED -> {
+                    val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
+                    if (state == BluetoothAdapter.STATE_TURNING_OFF || state == BluetoothAdapter.STATE_OFF) {
+                        handleDisconnect()
+                    }
+                }
+            }
+        }
+    }
+    private var isWatchingConnection = false
 
     override fun getPluginName() = BuildConfig.GODOT_PLUGIN_NAME
 
@@ -47,6 +93,11 @@ class PianoConnectorAndroidPlugin(godot: Godot) : GodotPlugin(godot) {
     @UsedByGodot
     fun enableLocation() {
         this.bluetoothHandler.enableLocation()
+    }
+
+    @UsedByGodot
+    fun enableBluetooth() {
+        this.bluetoothHandler.enableBluetooth()
     }
 
     @UsedByGodot
@@ -72,15 +123,27 @@ class PianoConnectorAndroidPlugin(godot: Godot) : GodotPlugin(godot) {
                 this.midiManager?.let {
                     it.openBluetoothDevice(
                         scanResult.device,
-                        { midiDevice ->
+                        { midiDevice: MidiDevice? ->
+                            if (midiDevice == null) {
+                                showToast("Could not connect to the piano.")
+                                return@openBluetoothDevice
+                            }
+                            val port = midiDevice.openOutputPort(0)
+                            if (port == null) {
+                                midiDevice.close()
+                                showToast("Could not connect to the piano.")
+                                return@openBluetoothDevice
+                            }
+                            this.closeConnection()
+                            this.midiDevice = midiDevice
+                            this.connectedPort = port
+                            this.connectedAddress = scanResult.device.address
+                            port.connect(this.MidiHelper())
+                            this.startWatchingConnection()
                             this.emitSignal(
                                 bluetoothHandlerState,
                                 BluetoothScanState.DEVICE_CONNECTED.state
                             )
-                            val port = midiDevice.openOutputPort(0) ?: return@openBluetoothDevice
-                            this.midiDevice = midiDevice
-                            this.connectedPort = port
-                            port.connect(this.MidiHelper())
                         },
                         Handler(Looper.getMainLooper())
                     )
@@ -88,6 +151,72 @@ class PianoConnectorAndroidPlugin(godot: Godot) : GodotPlugin(godot) {
                 return
             }
         }
+    }
+
+    private fun startWatchingConnection() {
+        if (this.isWatchingConnection) {
+            return
+        }
+        val context = this.activity!!.applicationContext
+
+        this.midiManager.registerDeviceCallback(this.midiDeviceCallback, Handler(Looper.getMainLooper()))
+
+        val filter = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+        }
+        // no androidx helpers here: the Godot export only ships androidx.core 1.8
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(this.bluetoothReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            context.registerReceiver(this.bluetoothReceiver, filter)
+        }
+        this.isWatchingConnection = true
+    }
+
+    private fun stopWatchingConnection() {
+        if (!this.isWatchingConnection) {
+            return
+        }
+        this.midiManager.unregisterDeviceCallback(this.midiDeviceCallback)
+        try {
+            this.activity!!.applicationContext.unregisterReceiver(this.bluetoothReceiver)
+        } catch (e: IllegalArgumentException) {
+            // was not registered
+        }
+        this.isWatchingConnection = false
+    }
+
+    private fun closeConnection() {
+        try {
+            this.connectedPort?.close()
+            this.midiDevice?.close()
+        } catch (e: Exception) {
+            Log.w(BuildConfig.GODOT_PLUGIN_NAME, "Could not close the MIDI device", e)
+        }
+        this.connectedPort = null
+        this.midiDevice = null
+        this.connectedAddress = null
+    }
+
+    // may be called several times for one disconnect (MIDI callback + bluetooth broadcast)
+    private fun handleDisconnect() {
+        if (this.midiDevice == null) {
+            return
+        }
+        this.stopWatchingConnection()
+        this.closeConnection()
+        this.emitSignal(bluetoothHandlerState, BluetoothScanState.DEVICE_DISCONNECTED.state)
+    }
+
+    private fun showToast(message: String) {
+        Toast.makeText(this.activity!!.applicationContext, message, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onMainDestroy() {
+        this.stopWatchingConnection()
+        this.closeConnection()
+        super.onMainDestroy()
     }
 
     @RequiresApi(Build.VERSION_CODES.S)

@@ -11,6 +11,7 @@ const BLUETOOTH_SCAN_BLUETOOTH_DISABLED = "bluetoothDisabled"
 const BLUETOOTH_SCAN_NEW_DEVICES = "newDevices"
 const BLUETOOTH_SCAN_STOPPED = "stopped"
 const BLUETOOTH_SCAN_DEVICE_CONNECTED = "deviceConnected"
+const BLUETOOTH_SCAN_DEVICE_DISCONNECTED = "deviceDisconnected"
 
 const DEVICE_LIST_SEPARATOR = "<,>"
 
@@ -26,10 +27,15 @@ signal scan_started()
 signal scan_stopped()
 signal new_device_found()
 signal device_connected()
+signal device_disconnected()
 signal note_pressed(note: int)
 
 var is_loaded = false
 var is_device_connected = false
+
+# shown on top of every scene when the piano connection is lost
+const CONFIRM_DIALOG_SCENE = preload("res://scenes/confirm_dialog.tscn")
+var _disconnect_dialog: ConfirmDialog
 
 # --- Game settings (edited in the settings menu before a game starts) ---
 enum NoteLines {
@@ -67,6 +73,7 @@ func _ready() -> void:
 		printerr("Couldn't find plugin " + connector_plugin_name)
 
 	load_settings()
+	_create_disconnect_dialog()
 
 
 func _load_save():
@@ -187,6 +194,12 @@ func _handle_bluetooth_event(event: String) -> void:
 		device_connected.emit()
 		return
 
+	if(event == BLUETOOTH_SCAN_DEVICE_DISCONNECTED):
+		is_device_connected = false
+		device_disconnected.emit()
+		_show_disconnect_dialog()
+		return
+
 	print("devices: " + connector_plugin.getScanResults())
 	
 func get_devices() -> PackedStringArray:
@@ -221,6 +234,10 @@ func _notification(what: int) -> void:
 		go_back()
 
 func go_back() -> void:
+	if _disconnect_dialog.visible:
+		_disconnect_dialog.confirm()
+		return
+
 	var current_scene = get_tree().current_scene
 	var current = current_scene.scene_file_path if current_scene else ""
 	match current:
@@ -244,5 +261,21 @@ func to_settings_menu() -> void:
 
 func to_main_menu() -> void:
 	switch_scene(MAIN_MENU_SCENE)
-	
-	
+
+func _create_disconnect_dialog() -> void:
+	var layer = CanvasLayer.new()
+	layer.layer = 100 # above every scene
+	add_child(layer)
+
+	_disconnect_dialog = CONFIRM_DIALOG_SCENE.instantiate()
+	layer.add_child(_disconnect_dialog)
+	_disconnect_dialog.customize("Connection lost",
+		"The connection to the piano was lost. Please connect it again.", "OK", "")
+	_disconnect_dialog.cancel_button.hide()
+	_disconnect_dialog.confirmed.connect(_on_disconnect_dialog_closed)
+
+func _show_disconnect_dialog() -> void:
+	_disconnect_dialog.show()
+
+func _on_disconnect_dialog_closed(_is_confirmed: bool) -> void:
+	to_main_menu()

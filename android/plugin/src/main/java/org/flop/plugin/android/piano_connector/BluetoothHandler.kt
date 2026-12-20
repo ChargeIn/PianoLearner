@@ -2,6 +2,7 @@ package org.flop.plugin.android.piano_connector
 
 import android.Manifest
 import android.app.Activity
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanFilter
@@ -30,6 +31,7 @@ enum class BluetoothScanState(val state: String) {
     BLUETOOTH_DISABLED("bluetoothDisabled"),
     NEW_DEVICES("newDevices"),
     DEVICE_CONNECTED("deviceConnected"),
+    DEVICE_DISCONNECTED("deviceDisconnected"),
     STOPPED("stopped"),
 }
 
@@ -40,6 +42,7 @@ class BluetoothHandler(val plugin: PianoConnectorAndroidPlugin, val activity: Ac
     private val TAG: String = PermissionsUtil::class.java.simpleName
 
     private var scanning = false
+    private var scanCallback: ScanCallback? = null
 
 
     val locationManager =
@@ -79,6 +82,15 @@ class BluetoothHandler(val plugin: PianoConnectorAndroidPlugin, val activity: Ac
     }
 
     fun stopScan() {
+        // stop the running BLE scan, otherwise every new scan adds another one
+        this.scanCallback?.let { callback ->
+            try {
+                bluetoothManager?.adapter?.bluetoothLeScanner?.stopScan(callback)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Could not stop bluetooth scan", e)
+            }
+        }
+        this.scanCallback = null
         this.scanning = false
         this.devices.clear()
         this.emitSignal(BluetoothScanState.STOPPED)
@@ -127,6 +139,17 @@ class BluetoothHandler(val plugin: PianoConnectorAndroidPlugin, val activity: Ac
 
     fun enableLocation() {
         this.activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+    }
+
+    // asks the user to turn bluetooth on (system dialog), falls back to the bluetooth settings
+    fun enableBluetooth() {
+        try {
+            this.activity.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+        } catch (e: Exception) {
+            // SecurityException without BLUETOOTH_CONNECT, ActivityNotFoundException on odd devices
+            Log.w(TAG, "Could not request to enable bluetooth", e)
+            this.activity.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        }
     }
 
     /**
@@ -239,6 +262,7 @@ class BluetoothHandler(val plugin: PianoConnectorAndroidPlugin, val activity: Ac
                 .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
                 .build()
 
+        this.scanCallback = scanCallback
         bluetoothLeScanner.startScan(scanFilters, scanSettings, scanCallback)
     }
 

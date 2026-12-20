@@ -8,7 +8,7 @@ val pluginPackageName = "org.flop.plugin.android.piano_connector"
 
 android {
     namespace = pluginPackageName
-    compileSdk = 37
+    compileSdk = 36
 
     buildFeatures {
         buildConfig = true
