@@ -13,7 +13,7 @@ config_version=5
 config/name="Piano Learner"
 run/main_scene="uid://cny2fgabprn47"
 config/features=PackedStringArray("4.8", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://assets/icon/icon.svg"
 config/quit_on_go_back=false
 
 [autoload]
