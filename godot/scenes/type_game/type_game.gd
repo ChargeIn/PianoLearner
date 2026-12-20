@@ -161,7 +161,7 @@ func _end_game() -> void:
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _on_back_pressed() -> void:
-	PianoManager.to_main_menu()
+	PianoManager.to_settings_menu()
 
 func _on_restart_pressed() -> void:
 	PianoManager.launch_game()

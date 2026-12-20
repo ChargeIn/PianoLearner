@@ -14,6 +14,11 @@ const BLUETOOTH_SCAN_DEVICE_CONNECTED = "deviceConnected"
 
 const DEVICE_LIST_SEPARATOR = "<,>"
 
+const MAIN_MENU_SCENE = "res://scenes/main_menu/main_menu.tscn"
+const SETUP_MENU_SCENE = "res://scenes/piano_setup/setup_menu.tscn"
+const SETTINGS_MENU_SCENE = "res://scenes/type_game/settings_menu/settings_menu.tscn"
+const GAME_SCENE = "res://scenes/type_game/type_game.tscn"
+
 signal confirm_location_access()
 signal confirm_bluetooth_access()
 signal scan_started()
@@ -148,15 +153,34 @@ func connect_to_device(device_name: String) -> void:
 
 func start_game() -> void:
 	if !is_device_connected:
-		switch_scene("res://scenes/piano_setup/setup_menu.tscn")
+		switch_scene(SETUP_MENU_SCENE)
 		return
 	
-	switch_scene("res://scenes/type_game/settings_menu/settings_menu.tscn")
+	to_settings_menu()
+
+# the phone's back button / back gesture (quit_on_go_back is off in the project settings)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		go_back()
+
+func go_back() -> void:
+	var current_scene = get_tree().current_scene
+	var current = current_scene.scene_file_path if current_scene else ""
+	match current:
+		GAME_SCENE:
+			to_settings_menu()
+		SETTINGS_MENU_SCENE, SETUP_MENU_SCENE:
+			to_main_menu()
+		_:
+			get_tree().quit()
 
 func launch_game() -> void:
-	switch_scene("res://scenes/type_game/type_game.tscn")
+	switch_scene(GAME_SCENE)
+
+func to_settings_menu() -> void:
+	switch_scene(SETTINGS_MENU_SCENE)
 
 func to_main_menu() -> void:
-	switch_scene("res://scenes/main_menu/main_menu.tscn")
+	switch_scene(MAIN_MENU_SCENE)
 	
 	
