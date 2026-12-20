@@ -32,7 +32,7 @@ var is_vanishing = false
 
 # --- timer & score ---
 # full points when a note is hit within this time, then fewer and fewer ...
-const FULL_POINTS_SECONDS = 1.0
+const FULL_POINTS_SECONDS = 0.5
 # ... down to MIN_POINTS from this time on
 const MIN_POINTS_SECONDS = 4.0
 const MAX_POINTS = 100
@@ -251,7 +251,7 @@ func _on_back_pressed() -> void:
 func _on_restart_pressed() -> void:
 	PianoManager.launch_game()
 
-# 100 points within the first second, then linearly fewer (in steps of 5) down to 5 points at 4 seconds
+# 100 points within the first half second, then linearly fewer (in steps of 5) down to 5 points at 4 seconds
 static func points_for_time(seconds: float) -> int:
 	if seconds <= FULL_POINTS_SECONDS:
 		return MAX_POINTS
