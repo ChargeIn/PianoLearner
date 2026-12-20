@@ -9,6 +9,7 @@
 [ext_resource type="Theme" uid="uid://jtqqgwbwjkiv" path="res://theme/theme.tres" id="ui_theme"]
 [ext_resource type="PackedScene" uid="uid://ci4517onl5s1s" path="res://base_components/button.tscn" id="ui_button"]
 [ext_resource type="Texture2D" path="res://assets/ui/restart.svg" id="restart_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/back.svg" id="back_icon"]
 
 [node name="TypeGame" type="Control" unique_id=1518068139]
 layout_mode = 3
@@ -223,5 +224,24 @@ text = "Restart"
 icon = ExtResource("restart_icon")
 label = "Restart"
 
+[node name="InGameBackButton" type="Button" parent="Hud" unique_id=1874520963]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -64.0
+offset_right = 64.0
+offset_bottom = -16.0
+grow_vertical = 0
+tooltip_text = "Back"
+focus_mode = 0
+icon = ExtResource("back_icon")
+icon_alignment = 1
+expand_icon = false
+
+[connection signal="pressed" from="Hud/InGameBackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Hud/EndButtons/BackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Hud/EndButtons/RestartButton" to="." method="_on_restart_pressed"]

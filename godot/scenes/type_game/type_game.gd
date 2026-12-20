@@ -13,6 +13,7 @@ extends Control
 @onready var score_caption: Label = %Caption
 @onready var timer_panel: Control = %TimerPanel
 @onready var end_buttons: Control = %EndButtons
+@onready var in_game_back_button: Button = %InGameBackButton
 @onready var staff: Control = $VBoxContainer
 
 const LOWEST_VIOLIN_NOTE = 57
@@ -134,7 +135,8 @@ func _end_game() -> void:
 
 	var tween = create_tween()
 	tween.set_parallel(true)
-	for faded in [staff, note_name_label, timer_panel]:
+	in_game_back_button.disabled = true
+	for faded in [staff, note_name_label, timer_panel, in_game_back_button]:
 		tween.tween_property(faded, "modulate:a", 0.0, 0.4)
 	tween.tween_property(score_panel, "position", score_center - score_panel.size / 2, 0.6) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -145,6 +147,7 @@ func _end_game() -> void:
 		staff.hide()
 		note_name_label.hide()
 		timer_panel.hide()
+		in_game_back_button.hide()
 		score_caption.text = "FINAL SCORE")
 
 	# back and restart buttons fade in below the score
