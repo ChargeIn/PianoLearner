@@ -183,7 +183,9 @@ func _end_game() -> void:
 		timer_panel.hide()
 		in_game_back_button.hide()
 		score_caption.text = final_caption
-		_apply_score_zoom())
+		_apply_score_zoom()
+		if place == 0:
+			_play_fireworks())
 
 	# back and restart buttons fade in below the score
 	var button_top = score_center.y + score_height / 2 + buttons_gap
@@ -202,6 +204,14 @@ func _end_game() -> void:
 	tween.parallel().tween_property(highscore_panel, "modulate:a", 1.0, 0.3)
 	tween.parallel().tween_property(highscore_panel, "position:y", highscores_top, 0.3) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+# celebrates a new highscore until the screen is left or the game restarted (both replace this scene);
+# drawn behind the HUD so the score and buttons stay readable
+func _play_fireworks() -> void:
+	var fireworks = Fireworks.new()
+	add_child(fireworks)
+	move_child(fireworks, hud.get_index())
+	fireworks.play(hud.size)
 
 # sizes the score panel by score_zoom (with real font sizes, so the text stays sharp) around score_zoom_center
 func _apply_score_zoom() -> void:

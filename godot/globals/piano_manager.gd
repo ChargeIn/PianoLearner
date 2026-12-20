@@ -91,7 +91,7 @@ func save_settings() -> void:
 # --- Highscores (stored only on this device, one list per combination of game settings) ---
 const HIGHSCORES_FILE_PATH = "user://highscores.cfg"
 const HIGHSCORES_SECTION = "highscores"
-const HIGHSCORES_PER_SETTINGS = 5
+const HIGHSCORES_PER_SETTINGS = 4
 
 # every setting that changes how hard a game is, so scores are only compared with games played the same way
 func _settings_key() -> String:
@@ -102,7 +102,8 @@ func _settings_key() -> String:
 func get_highscores() -> Array:
 	var config = ConfigFile.new()
 	config.load(HIGHSCORES_FILE_PATH)
-	return config.get_value(HIGHSCORES_SECTION, _settings_key(), [])
+	var entries: Array = config.get_value(HIGHSCORES_SECTION, _settings_key(), [])
+	return entries.slice(0, HIGHSCORES_PER_SETTINGS) # lists saved while 5 were kept
 
 # adds a finished game; returns its place in get_highscores() (0 = new best) or -1 if it didn't make the list
 func add_highscore(score: int) -> int:
